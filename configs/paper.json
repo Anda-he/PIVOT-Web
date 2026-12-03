@@ -1,0 +1,185 @@
+{
+  "oxe": {
+    "reference_nodes": 24,
+    "query_nodes": 24,
+    "groups": 45,
+    "queries_per_group": 8,
+    "pi0_layer": 13,
+    "pi05_layer": 13,
+    "openvla_layer": 15,
+    "siglip_layer": 25,
+    "dinov2_layer": 24
+  },
+  "local_progress": {
+    "scorer": "pi05_libero",
+    "layer": 15,
+    "reference_stride": 5,
+    "gain_events": 200,
+    "before_nodes": 2,
+    "after_nodes": 4
+  },
+  "libero": {
+    "actor": "RLinf/RLinf-Pi05-LIBERO-SFT",
+    "scorer": "pi05_libero",
+    "layer": 15,
+    "suite_names": [
+      "libero_spatial",
+      "libero_object",
+      "libero_goal",
+      "libero_10"
+    ],
+    "initialization_start": 5,
+    "initialization_end_inclusive": 34,
+    "seed": 7,
+    "noise_scales": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  "libero_pro": {
+    "actor": "pi05_libero",
+    "scorer": "pi05_libero",
+    "layer": 15,
+    "initialization_start": 0,
+    "initialization_end_inclusive": 49,
+    "seed": 2026101907,
+    "base_seed": 7,
+    "ablation_seeds": [
+      7,
+      2026101907
+    ],
+    "noise_scales": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1.5,
+      1.5,
+      1.5,
+      1.5,
+      1.5,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "tasks": [
+      {
+        "suite": "libero_spatial_swap",
+        "task_id": 1,
+        "reference_initialization": 19
+      },
+      {
+        "suite": "libero_spatial_swap",
+        "task_id": 4,
+        "reference_initialization": 10
+      },
+      {
+        "suite": "libero_object_swap",
+        "task_id": 0,
+        "reference_initialization": 3
+      },
+      {
+        "suite": "libero_object_swap",
+        "task_id": 6,
+        "reference_initialization": 7
+      },
+      {
+        "suite": "libero_object_swap",
+        "task_id": 9,
+        "reference_initialization": 12
+      },
+      {
+        "suite": "libero_goal_swap",
+        "task_id": 1,
+        "reference_initialization": 12
+      },
+      {
+        "suite": "libero_goal_swap",
+        "task_id": 7,
+        "reference_initialization": 10
+      },
+      {
+        "suite": "libero_goal_swap",
+        "task_id": 8,
+        "reference_initialization": 10
+      }
+    ]
+  },
+  "selection": {
+    "candidates": 16,
+    "chunk_controls": 10,
+    "flow_steps": 10,
+    "preview_controls": 5,
+    "execution_controls": 5,
+    "environment_seed": 7,
+    "settling_controls": 10
+  },
+  "bc": {
+    "tasks": [
+      0,
+      2,
+      4,
+      5,
+      6,
+      9
+    ],
+    "rollouts_per_task": 30,
+    "controls_per_rollout": 500,
+    "score_stride": 5,
+    "block_controls": 30,
+    "chunk_controls": 10,
+    "weight_floor": 0.05,
+    "future_share": 0.5,
+    "future_offsets": [
+      10,
+      20,
+      25
+    ],
+    "stage_count": 4,
+    "beta_r": 8,
+    "beta_q": 2,
+    "training_updates": 1200,
+    "warmup_steps": 100,
+    "peak_lr": 0.0001,
+    "final_lr": 1e-05,
+    "batch": 64,
+    "paper_microbatch": 16,
+    "lora_rank": 16,
+    "lora_alpha": 32,
+    "weight_decay": 0.01,
+    "gradient_clip": 1,
+    "training_seeds": [
+      7,
+      2026,
+      2027
+    ],
+    "reference_prefix_controls": {
+      "0": 265,
+      "9": 230
+    },
+    "expert_demo_ids": {
+      "2": 0,
+      "4": 0,
+      "5": 24,
+      "6": 0
+    }
+  }
+}
