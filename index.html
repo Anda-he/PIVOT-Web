@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="style.css">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <script src="script.js" defer></script>
+  <script src="visuals.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -29,7 +30,7 @@
       <div class="hero-copy">
         <div class="eyebrow"><span class="status-dot"></span> Robot learning · Progress estimation</div>
         <h1><span class="accent">PIVOT:</span> Reference-Calibrated Progress from Vision–Language–Action Representations</h1>
-        <p class="lead">Fine-grained progress feedback from a frozen VLA and a single successful demonstration — without training a separate reward model.</p>
+        <p class="lead">PIVOT estimates how far a robot has progressed using one successful demonstration and a frozen vision–language–action model. No separate reward-model training.</p>
         <div class="byline">
           <strong>ANDA HE<sup>1</sup></strong><span class="byline-sep"></span><strong>Haojian Huang<sup>2</sup></strong>
         </div>
@@ -40,25 +41,17 @@
           <span class="paper-status">Preprint forthcoming</span>
         </div>
       </div>
-      <div class="hero-visual">
-        <div class="visual-head"><span class="micro">01 / Motivation</span><span class="tag">One reference</span></div>
-        <div class="hero-player">
-          <video id="featured-video" muted playsinline preload="none" poster="assets/grasp-held.jpg" src="assets/grasp-held.mp4" aria-label="Recorded robot rollout with recovery and success"></video>
-          <button class="hero-play" id="hero-play" aria-label="Play the selected example"><span aria-hidden="true">▶</span> Play example</button>
+      <div class="hero-visual moment">
+        <div class="visual-head"><span class="micro">Why fine-grained progress?</span><span class="tag">Recorded in LIBERO simulation</span></div>
+        <h2>Did the gripper keep its grasp?</h2>
+        <div class="moment-frames">
+          <figure><img src="assets/hero-65.webp" alt="The grey mug is held at control 65." width="224" height="224"><figcaption><span class="state-label held"><i class="mini-dot green"></i> Held</span><span>Control 65</span></figcaption></figure>
+          <div class="moment-arrow" aria-hidden="true">→</div>
+          <figure><img src="assets/hero-70.webp" alt="The grey mug is slipping away at control 70." width="224" height="224"><figcaption><span class="state-label lost"><i class="mini-dot teal"></i> Lost</span><span>Control 70</span></figcaption></figure>
         </div>
-        <div class="hero-tabs" role="group" aria-label="Select rollout">
-          <button class="hero-tab active" data-hero="held" aria-pressed="true"><span class="mini-dot red"></span> Recovery &amp; success</button>
-          <button class="hero-tab" data-hero="lost" aria-pressed="false"><span class="mini-dot teal"></span> Loss without recovery</button>
-        </div>
-        <p id="featured-description" class="visual-caption">A grasp is lost and restored before the task succeeds. Watch how progress scores change through the manipulation.</p>
+        <div class="moment-scores"><div><span>PIVOT</span><strong class="accent">0.331 <i>→</i> 0.185 <b>↓</b></strong></div><div><span>TOPReward</span><strong>0.271 <i>→</i> 0.302 <b>↑</b></strong></div></div>
+        <div class="moment-bottom"><p>The grey mug loses contact at control 67. Scores use a separate fixed display scale for each method.</p><a href="#overview" class="text-link">Explore the trace <span>↓</span></a></div>
       </div>
-    </section>
-
-    <section class="metrics shell" aria-label="Key experimental results">
-      <div class="metric"><span class="micro">01 / Temporal ordering</span><strong>0.892</strong><span>OXE VOC<sub>0</sub></span><small>45 task–domain groups</small></div>
-      <div class="metric"><span class="micro">02 / Local progress</span><strong>87.4<span>%</span></strong><span>Pairwise accuracy</span><small>200 state-gain events</small></div>
-      <div class="metric"><span class="micro">03 / Action selection</span><strong>64.8<span>%</span></strong><span>LIBERO-PRO success</span><small>8 position-swap tasks</small></div>
-      <div class="metric"><span class="micro">04 / Policy learning</span><strong>43.1<span>%</span></strong><span>Reward-weighted BC</span><small>Mean over 3 training seeds</small></div>
     </section>
 
     <section class="section shell" id="overview">
@@ -67,15 +60,25 @@
         <h2>Progress is more than<br class="desktop-break"> the passage of time.</h2>
         <p>Similar-looking observations can represent fundamentally different task states. A useful progress signal should distinguish meaningful advances, sustained progress, and setbacks.</p>
       </div>
-      <figure class="figure-card">
-        <img src="assets/overview.webp" alt="PIVOT overview: local progress and regression examples, progress estimator comparisons, and action-selection results." width="1600" height="763" loading="lazy">
-        <figcaption><span class="figure-index">Fig. 01</span><span>Fine-grained progress feedback for robot control. Recorded continuations from a common history show how progress estimators respond to an advance or regression.</span></figcaption>
-      </figure>
-      <div class="insight-grid">
-        <article><span class="small-number">01</span><h3>Task-aware representations</h3><p>We use features from a frozen vision–language–action model trained for robotic manipulation.</p></article>
-        <article><span class="small-number">02</span><h3>One successful reference</h3><p>A demonstration establishes both an ordered task coordinate and the calibration signal.</p></article>
-        <article><span class="small-number">03</span><h3>Useful local feedback</h3><p>The same progress function can score action previews and weight offline imitation.</p></article>
+      <div class="explorer-panel" aria-label="Interactive progress trace">
+        <div class="explorer-top"><div class="explorer-tabs" role="group" aria-label="Select rollout"><button data-rollout="failure" class="seg active" aria-pressed="true">Loss without recovery</button><button data-rollout="success" class="seg" aria-pressed="false">Recovery and success</button></div><span class="micro">Recorded in LIBERO simulation</span></div>
+        <div class="explorer-body">
+          <div class="explorer-observation">
+            <div class="scene-toolbar"><span id="state-badge" class="state-label lost"><i class="mini-dot teal"></i> Not held</span><div class="view-toggle" role="group" aria-label="Camera view"><button class="seg active" data-camera="image" aria-pressed="true">Front</button><button class="seg" data-camera="wrist_image" aria-pressed="false">Wrist</button></div></div>
+            <div id="scene-frame" class="sprite-frame" role="img" aria-label="Recorded robot camera observation"></div>
+            <div class="observation-info"><span id="control-label">Control 70</span><span id="time-label">3.50 s</span></div>
+          </div>
+          <div class="explorer-chart">
+            <div class="chart-title"><h3>Progress scores over execution</h3><span class="chart-legend"><i class="legend-line red"></i>PIVOT <i class="legend-line muted"></i>TOPReward</span></div>
+            <div class="state-ribbon-key"><span><i></i> Grasp contact</span><span><i></i> No contact</span><span id="trace-event">Loss at 67 · shown frame 70</span></div>
+            <div id="trace-chart" class="chart-canvas" role="img" aria-label="Measured progress scores through the selected rollout"></div>
+            <div class="live-values"><div><span class="legend-line red"></span><span>PIVOT</span><strong id="pivot-value">—</strong><small id="pivot-sample"></small></div><div><span class="legend-line muted"></span><span>TOPReward</span><strong id="top-value">—</strong><small id="top-sample"></small></div></div>
+          </div>
+        </div>
+        <div class="timeline-control"><label for="timeline-slider">Scrub recorded observations <span id="timeline-count"></span></label><input id="timeline-slider" type="range" min="0" max="104" value="14" step="1"><div class="event-jumps" id="event-jumps"></div></div>
+        <div class="chart-note">Scores use a separate fixed display scale for each method, shared across the two rollouts. Points are measured samples; connecting lines guide the eye, not interpolated rewards. Grasp state comes from the simulator's contact predicate.</div>
       </div>
+      <details class="paper-figure"><summary>View the paper overview figure</summary><figure class="figure-card"><img src="assets/overview.webp" alt="Paper overview with recorded continuations and progress estimates." width="1600" height="763" loading="lazy"><figcaption><span class="figure-index">Paper Fig. 1</span><span>Fine-grained progress feedback for robot control.</span></figcaption></figure></details>
     </section>
 
     <section class="section tinted" id="method">
@@ -85,10 +88,22 @@
           <h2>From reference matches<br class="desktop-break"> to progress feedback.</h2>
           <p>PIVOT retains both where an observation matches the demonstration and how strongly it agrees with the reference execution.</p>
         </div>
-        <figure class="figure-card method-figure">
-          <img src="assets/method.webp" alt="PIVOT method diagram: frozen VLA features, reference-only calibration, Gaussian matching, phase, matching strength, and progress." width="1600" height="665" loading="lazy">
-          <figcaption><span class="figure-index">Fig. 02</span><span>Reference-only calibration combines the phase estimate with matching strength. The VLA remains frozen.</span></figcaption>
-        </figure>
+        <div class="matching-panel">
+          <div class="matching-top"><div><span class="micro">A real OXE example · π₀.₅</span><h3>Read a single observation against a reference</h3></div><span class="tag">24 reference observations</span></div>
+          <p class="match-task"><strong>Task:</strong> Pick up the blue cup and put it into the brown cup.</p>
+          <div class="reference-rail" id="reference-rail" aria-label="Sampled reference observations"></div>
+          <div class="matching-body">
+            <div class="matching-frames">
+              <figure><span class="micro">Current observation</span><div id="match-query" class="sprite-frame" role="img" aria-label="Query observation"></div><figcaption id="match-query-caption">Query frame</figcaption></figure>
+              <figure><span class="micro">Strongest reference match</span><div id="match-reference" class="sprite-frame" role="img" aria-label="Strongest matching reference observation"></div><figcaption id="match-reference-caption">Reference frame</figcaption></figure>
+            </div>
+            <div class="matching-profile"><div class="profile-header"><h3>Match profile</h3><div class="view-toggle" role="group" aria-label="Matching profile"><button class="seg active" data-match-profile="weights" aria-pressed="true">Phase weights</button><button class="seg" data-match-profile="raw" aria-pressed="false">Raw matches</button></div></div><div id="match-chart" class="chart-canvas" role="img" aria-label="Raw Gaussian matching weights across every reference observation"></div><div class="profile-legend"><i class="legend-line teal"></i> <span id="profile-legend-text">Share of match weight (sums to 1)</span> <i class="legend-line red dashed"></i> Weighted phase</div></div>
+          </div>
+          <div class="score-flow"><div><span>Phase position</span><strong id="phase-number">—</strong><small>Relative location</small></div><b>+</b><div><span>Matching correction</span><strong id="correction-number">—</strong><small>Calibrated strength</small></div><b>=</b><div class="flow-output"><span>PIVOT progress</span><strong id="progress-number">—</strong><small>Raw, unclipped score</small></div></div>
+          <div class="timeline-control"><label for="match-slider">Move through a separate query trajectory <span id="match-count"></span></label><input type="range" id="match-slider" min="0" max="23" value="14" step="1"></div>
+          <p class="chart-note">Actual cached frozen VLA features from the released OXE example (front-camera display; features use front and wrist views). All 24 anchors contribute to the score; the rail shows representative frames. Phase weights locate the observation; raw matches preserve their strength. The strongest match is not an annotated correspondence.</p>
+        </div>
+        <details class="paper-figure"><summary>View the paper's complete method diagram</summary><figure class="figure-card method-figure"><img src="assets/method.webp" alt="PIVOT reference-only calibration and progress scoring diagram." width="1600" height="665" loading="lazy"><figcaption><span class="figure-index">Method</span><span>Reference-only phase and matching-strength calibration.</span></figcaption></figure></details>
         <div class="method-grid">
           <div class="method-step"><span class="step-dot">1</span><div><h3>Encode</h3><p>Represent the successful trajectory and current observation using the same frozen VLA.</p></div></div>
           <div class="method-step"><span class="step-dot">2</span><div><h3>Match</h3><p>Compare the observation across the demonstration to estimate its phase and match strength.</p></div></div>
@@ -107,57 +122,36 @@
         <h2>Better progress estimates.<br class="desktop-break"> Better decisions.</h2>
         <p>We evaluate temporal ordering on real robot demonstrations, local state acquisition in LIBERO, and two downstream applications in simulation.</p>
       </div>
-      <div class="results-grid">
-        <article class="result-card">
-          <div class="result-top"><span class="micro">Open X-Embodiment</span><span class="pill">VOC<sub>0</sub> ↑</span></div>
-          <h3>Chronological ordering</h3><p>45 task–domain groups · 360 query trajectories.</p>
-          <div class="bars" role="list" aria-label="Temporal ordering scores">
-            <div class="bar-row ours" role="listitem"><span>PIVOT (π₀.₅)</span><div class="bar-track"><div style="--value:89.2%"></div></div><strong>0.892</strong></div>
-            <div class="bar-row" role="listitem"><span>Robometer</span><div class="bar-track"><div style="--value:84%"></div></div><strong>0.840</strong></div>
-            <div class="bar-row" role="listitem"><span>TOPReward</span><div class="bar-track"><div style="--value:79.8%"></div></div><strong>0.798</strong></div>
-            <div class="bar-row" role="listitem"><span>PROGRESSOR</span><div class="bar-track"><div style="--value:61.2%"></div></div><strong>0.612</strong></div>
-          </div>
-          <div class="result-foot">The reference provides a useful progress coordinate across executions.</div>
-        </article>
-        <article class="result-card">
-          <div class="result-top"><span class="micro">LIBERO</span><span class="pill">Accuracy ↑</span></div>
-          <h3>Recognizing local gains</h3><p>200 events across 14 manipulation tasks.</p>
-          <div class="bars" role="list" aria-label="Local gain accuracy">
-            <div class="bar-row ours" role="listitem"><span>PIVOT (π₀.₅)</span><div class="bar-track"><div style="--value:87.4%"></div></div><strong>87.4%</strong></div>
-            <div class="bar-row" role="listitem"><span>PIVOT (SigLIP)</span><div class="bar-track"><div style="--value:69.1%"></div></div><strong>69.1%</strong></div>
-            <div class="bar-row" role="listitem"><span>PIVOT (DINOv2)</span><div class="bar-track"><div style="--value:67.1%"></div></div><strong>67.1%</strong></div>
-            <div class="bar-row" role="listitem"><span>Robometer</span><div class="bar-track"><div style="--value:65.6%"></div></div><strong>65.6%</strong></div>
-            <div class="bar-row" role="listitem"><span>TOPReward</span><div class="bar-track"><div style="--value:64.6%"></div></div><strong>64.6%</strong></div>
-          </div>
-          <div class="result-foot">The same estimator benefits from task-aware VLA features.</div>
-        </article>
-        <article class="result-card">
-          <div class="result-top"><span class="micro">LIBERO-PRO</span><span class="pill">Success ↑</span></div>
-          <h3>Action selection</h3><p>400 episodes across 8 position-swap tasks.</p>
-          <div class="bars" role="list" aria-label="LIBERO-PRO success rate">
-            <div class="bar-row ours" role="listitem"><span>PIVOT</span><div class="bar-track"><div style="--value:64.8%"></div></div><strong>64.8%</strong></div>
-            <div class="bar-row" role="listitem"><span>Random</span><div class="bar-track"><div style="--value:49.3%"></div></div><strong>49.3%</strong></div>
-            <div class="bar-row" role="listitem"><span>Base policy</span><div class="bar-track"><div style="--value:49.0%"></div></div><strong>49.0%</strong></div>
-            <div class="bar-row" role="listitem"><span>TOPReward</span><div class="bar-track"><div style="--value:48.3%"></div></div><strong>48.3%</strong></div>
-            <div class="bar-row" role="listitem"><span>Robometer</span><div class="bar-track"><div style="--value:47.3%"></div></div><strong>47.3%</strong></div>
-          </div>
-          <div class="result-foot"><strong>+15.5 pp</strong> over random candidate selection, using the frozen actor and simulator previews.</div>
-        </article>
-        <article class="result-card">
-          <div class="result-top"><span class="micro">LIBERO Long</span><span class="pill">Success ↑</span></div>
-          <h3>Reward-weighted BC</h3><p>Six tasks · three training seeds.</p>
-          <div class="bars" role="list" aria-label="Behavior cloning success rate">
-            <div class="bar-row ours" role="listitem"><span>PIVOT</span><div class="bar-track"><div style="--value:43.1%"></div></div><strong>43.1%</strong></div>
-            <div class="bar-row" role="listitem"><span>Uniform BC</span><div class="bar-track"><div style="--value:24.6%"></div></div><strong>24.6%</strong></div>
-            <div class="bar-row" role="listitem"><span>TOPReward</span><div class="bar-track"><div style="--value:23.9%"></div></div><strong>23.9%</strong></div>
-          </div>
-          <div class="result-foot">Mean ± sample SD: PIVOT 43.1 ± 7.6%, uniform 24.6 ± 3.7%, TOPReward 23.9 ± 1.9%. Policies execute directly without online scoring.</div>
-        </article>
-      </div>
-      <figure class="figure-card local-figure">
-        <img src="assets/local-events.webp" alt="Four environment-labeled local progress event categories: grasp and lift, surface placement, container entry, and stacking." width="1600" height="303" loading="lazy">
-        <figcaption><span class="figure-index">Fig. 03</span><span>Four types of local progress gains from the evaluation: grasp and lift, surface placement, container entry, and stacking.</span></figcaption>
-      </figure>
+      <article class="evidence-panel">
+        <div class="evidence-header"><div><span class="micro">01 / Global progress</span><h3>Where does progress information emerge?</h3><p>Compare early, middle and late features under the same estimator on OXE.</p></div><div class="view-toggle" role="group" aria-label="Temporal ordering metric"><button class="seg active" data-metric="voc" aria-pressed="true">VOC₀</button><button class="seg" data-metric="kendall" aria-pressed="false">Kendall τb</button></div></div>
+        <div class="global-evidence">
+          <div><div id="depth-chart" class="chart-canvas" role="img" aria-label="Temporal correlation across three measured layer regions"></div><div class="chart-note">Three evaluated layer regions per VLA, not a dense layer sweep. π₀ and π₀.₅: layers 6, 13, 18; OpenVLA: 6, 15, 32. Visual encoders use their best evaluated layer.</div></div>
+          <div class="global-side"><span class="micro" id="global-metric-label">Progress estimation · VOC₀</span><h4>Against reward estimators</h4><div id="global-chart" class="chart-canvas" role="img" aria-label="Temporal ordering scores for PIVOT and baselines"></div><p class="chart-note">360 query trajectories across 45 task–domain groups.</p></div>
+        </div>
+      </article>
+      <article class="evidence-panel local-evidence">
+        <div class="evidence-header"><div><span class="micro">02 / Local progress</span><h3>Does the score rise at meaningful states?</h3><p>Four types of environment-defined state gains, 200 events across 14 tasks. Higher pairwise accuracy means the post-event observation is ranked higher.</p></div></div>
+        
+        <div class="matrix-scroll"><table class="local-matrix" id="local-matrix"><caption class="sr-only">Local gain pairwise accuracy by event category</caption><thead><tr><th scope="col">Scorer</th><th scope="col"><img class="event-column-image" src="assets/event-grasp.webp" alt="Grasp &amp; lift before and after" loading="lazy">Grasp &amp; lift<small>80 events</small></th><th scope="col"><img class="event-column-image" src="assets/event-surface.webp" alt="Surface placement before and after" loading="lazy">Surface placement<small>40 events</small></th><th scope="col"><img class="event-column-image" src="assets/event-container.webp" alt="Container entry before and after" loading="lazy">Container entry<small>40 events</small></th><th scope="col"><img class="event-column-image" src="assets/event-stack.webp" alt="Stacking before and after" loading="lazy">Stacking<small>40 events</small></th><th scope="col">Average</th></tr></thead><tbody></tbody></table></div>
+        <div class="mobile-local"><div class="local-event-selector" role="group" aria-label="Choose a local progress event"><button class="seg active" data-event="0" aria-pressed="true">Grasp &amp; lift</button><button class="seg" data-event="1" aria-pressed="false">Surface</button><button class="seg" data-event="2" aria-pressed="false">Container</button><button class="seg" data-event="3" aria-pressed="false">Stacking</button></div><img id="mobile-event-image" src="assets/event-grasp.webp" alt="Grasp and lift before and after"><p id="mobile-event-title">Grasp and lift · 80 events</p><div id="mobile-local-chart" class="chart-canvas" role="img" aria-label="Local accuracy by scorer"></div></div>
+        <div class="evidence-note"><strong>87.4%</strong><span>Overall PIVOT accuracy, compared with 69.1% using SigLIP and 67.1% using DINOv2 with the same estimator. Each event contributes eight dependent comparisons; events are weighted equally.</span></div>
+      </article>
+      <article class="evidence-panel">
+        <div class="evidence-header"><div><span class="micro">03 / Action selection</span><h3>Can progress feedback improve policy decisions?</h3><p>Candidate previews are scored with a frozen actor. Each panel uses its own benchmark protocol.</p></div></div>
+        <div class="action-plots">
+          <div><h4>LIBERO <span>1,200 episodes · 40 tasks</span></h4><div id="action-libero" class="chart-canvas" role="img" aria-label="LIBERO average success by selector"></div></div>
+          <div><h4>LIBERO-PRO <span>400 episodes · 8 position-swap tasks</span></h4><div id="action-pro" class="chart-canvas" role="img" aria-label="LIBERO-PRO overall success by selector"></div></div>
+        </div>
+        <div class="evidence-note"><strong>+15.5 pp</strong><span>LIBERO-PRO improvement over random selection. The actor remains unchanged; candidate evaluation uses five-control simulator previews.</span></div>
+      </article>
+      <article class="evidence-panel">
+        <div class="evidence-header"><div><span class="micro">04 / Policy learning</span><h3>Can the same signal guide offline imitation?</h3><p>Reward-weighted behavior cloning on six LIBERO Long tasks, evaluated over three training seeds.</p></div></div>
+        <div class="bc-evidence">
+          <div><h4>Overall success across training seeds</h4><div id="bc-seeds" class="chart-canvas" role="img" aria-label="Behavior cloning success rates per training seed with means and sample standard deviations"></div><p class="chart-note">Dots: individual training seeds. Diamond and line: mean ± sample SD.</p></div>
+          <div><h4>Six task outcomes</h4><div id="bc-task-chart" class="chart-canvas" role="img" aria-label="Per-task behavior cloning success rates"></div><p class="chart-note">Per-task means across seeds. Uniform BC leads on placing two mugs.</p></div>
+        </div>
+        <div class="evidence-note"><strong>43.1%</strong><span>Mean PIVOT-weighted BC success (±7.6% SD), compared with uniform BC (24.6 ± 3.7%) and TOPReward weighting (23.9 ± 1.9%). Evaluation policies execute without online scoring.</span></div>
+      </article>
     </section>
 
     <section class="section tinted" id="demos">
@@ -165,7 +159,7 @@
         <div class="section-heading">
           <div class="section-number">04 <span>/</span> Demonstrations</div>
           <h2>See the progress<br class="desktop-break"> behind the motion.</h2>
-          <p>Recorded robot executions with synchronized observations and estimated progress. Play each example to inspect state changes.</p>
+          <p>Full recordings and cross-domain examples complement the interactive traces above. Play a clip to inspect its complete execution.</p>
         </div>
         <div class="demo-heading"><span class="section-kicker">A / Local progress</span><h3>Grasp loss and recovery</h3><p>Two LIBERO rollouts, one recovering and succeeding, the other losing grasp without recovery.</p></div>
         <div class="video-grid">
@@ -200,7 +194,7 @@
         <a class="resource-card" href="https://github.com/Anda-he/PIVOT-CodeBase"><span class="micro">Implementation</span><h3>GitHub repository <span aria-hidden="true">↗</span></h3><p>Core estimator, feature encoders, action selection and behavior cloning.</p></a>
         <a class="resource-card" href="https://github.com/Anda-he/PIVOT-CodeBase#quick-start"><span class="micro">Quick start</span><h3>Run a CPU demo <span aria-hidden="true">↗</span></h3><p>Use included real-trajectory features; no VLA checkpoint download needed.</p></a>
       </div>
-      <p class="credits">Data and environments: <a href="https://robotics-transformer-x.github.io/">Open X-Embodiment</a> and <a href="https://github.com/Lifelong-Robot-Learning/LIBERO">LIBERO</a>. The examples are qualitative; the quantitative summaries above use the reported evaluation cohorts.</p>
+      <p class="credits">Data and environments: <a href="https://robotics-transformer-x.github.io/">Open X-Embodiment</a> (including the <a href="https://sites.google.com/view/berkeley-ur5/home">Berkeley UR5 demonstration dataset</a>) and <a href="https://github.com/Lifelong-Robot-Learning/LIBERO">LIBERO</a>. The examples are qualitative; the quantitative summaries above use the reported evaluation cohorts. <a href="https://github.com/Anda-he/PIVOT-Web/blob/main/assets/DATA_NOTES.md">Data and figure notes</a>.</p>
     </section>
   </main>
   <footer><div class="shell footer-inner"><a href="#top" class="brand">PIVOT<span class="brand-dot">.</span></a><span>ANDA HE · Haojian Huang</span><a href="#top">Back to top ↑</a></div></footer>
