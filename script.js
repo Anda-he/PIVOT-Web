@@ -70,3 +70,27 @@ if('IntersectionObserver' in window){
   }),{threshold:0});
   document.querySelectorAll('.video-grid').forEach(el=>observer.observe(el));
 }
+
+// The front-page film is silent, visible-only autoplay. Respect a viewer's
+// explicit pause as well as their system's reduced-motion setting.
+(() => {
+  const film=document.querySelector('#overview-film');
+  if(!film || !('IntersectionObserver' in window)) return;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  let visible=false,automaticPause=false,manualPause=false;
+  film.addEventListener('pause',()=>{
+    if(automaticPause){automaticPause=false;return;}
+    if(visible && !film.ended)manualPause=true;
+  });
+  film.addEventListener('play',()=>{manualPause=false;});
+  const observer=new IntersectionObserver(([entry])=>{
+    visible=entry.intersectionRatio>=0.3;
+    if(visible && !manualPause && !reduced.matches && film.paused && !document.hidden){
+      film.play().catch(()=>{});
+    }else if(!visible && !film.paused){
+      automaticPause=true;film.pause();
+    }
+  },{threshold:[0,.3]});
+  observer.observe(film);
+  reduced.addEventListener('change',e=>{if(e.matches && !film.paused){automaticPause=true;film.pause();}});
+})();

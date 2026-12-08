@@ -10,11 +10,11 @@
   <meta property="og:description" content="One successful demonstration. Frozen VLAs. Fine-grained progress feedback.">
   <meta property="og:image" content="assets/overview.webp">
   <title>PIVOT — Reference-Calibrated Progress</title>
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <script src="script.js?v=5" defer></script>
-  <script src="visuals.js?v=5" defer></script>
-  <script src="motion.js?v=5" defer></script>
+  <script src="script.js?v=6" defer></script>
+  <script src="visuals.js?v=6" defer></script>
+  <script src="motion.js?v=6" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -44,6 +44,26 @@
         </div>
         <p class="lead">Fine-grained robot progress from <strong>one successful demonstration</strong> and a frozen vision–language–action model.</p>
       </div>
+      <figure class="hero-film" id="film">
+        <video id="overview-film" controls muted playsinline loop preload="metadata" poster="assets/pivot-film-poster.jpg" aria-label="PIVOT overview film: measured progress bars on real robot and LIBERO recordings">
+          <source src="assets/pivot-overview.mp4" type="video/mp4">
+        </video>
+        <figcaption><span><strong>Project overview</strong> · Real robot observations and measured PIVOT progress.</span><a href="#overview" class="text-link">Explore the recorded traces <span aria-hidden="true">↓</span></a></figcaption>
+      </figure>
+      <div class="hero-results" aria-label="Main results">
+        <a href="#results"><span class="micro">Global progress</span><strong>0.892</strong><span class="hero-metric-note">VOC₀ · OXE</span></a>
+        <a href="#local-results"><span class="micro">Local progress</span><strong>87.4<span>%</span></strong><span class="hero-metric-note">State-gain ranking accuracy</span></a>
+        <a href="#action-results"><span class="micro">Action selection</span><strong>+15.5<span> pp</span></strong><span class="hero-metric-note">LIBERO-PRO vs. random</span></a>
+        <a href="#bc-results"><span class="micro">Policy learning</span><strong>43.1<span>%</span></strong><span class="hero-metric-note">Weighted BC · mean success</span></a>
+      </div>
+    </section>
+
+    <section class="section shell" id="overview">
+      <div class="section-heading">
+        <div class="section-number">01 <span>/</span> Overview</div>
+        <h2>Progress is more than<br class="desktop-break"> the passage of time.</h2>
+        <p>Similar-looking observations can represent fundamentally different task states. A useful progress signal should distinguish meaningful advances, sustained progress, and setbacks.</p>
+      </div>
       <div class="hero-teaser" id="hero-teaser">
         <div class="teaser-heading">
           <div><span class="micro">The motivation</span><h2>Progress is not just time.</h2><p>A grasp can be lost in a few control steps. A progress signal should respond to that change.</p></div>
@@ -61,24 +81,10 @@
         <div class="chart-canvas teaser-chart" id="teaser-chart" role="img" aria-label="Measured progress scores around a grasp loss at control 67"></div></div></div>
         <div class="teaser-bottom">
           <p>At grasp loss, PIVOT’s score drops from <strong>0.331 to 0.185</strong>; TOPReward’s rises from 0.271 to 0.302. Each method uses its own fixed display scale.</p>
-          <a href="#overview" id="replay-moment" class="text-link replay-link">Explore the full trajectory <span aria-hidden="true">↓</span></a>
+          <a href="#trace-explorer" id="replay-moment" class="text-link replay-link">Explore the full trajectory <span aria-hidden="true">↓</span></a>
         </div>
       </div>
-      <div class="hero-results" aria-label="Main results">
-        <a href="#results"><span class="micro">Global progress</span><strong>0.892</strong><span class="hero-metric-note">VOC₀ · OXE</span></a>
-        <a href="#local-results"><span class="micro">Local progress</span><strong>87.4<span>%</span></strong><span class="hero-metric-note">State-gain ranking accuracy</span></a>
-        <a href="#action-results"><span class="micro">Action selection</span><strong>+15.5<span> pp</span></strong><span class="hero-metric-note">LIBERO-PRO vs. random</span></a>
-        <a href="#bc-results"><span class="micro">Policy learning</span><strong>43.1<span>%</span></strong><span class="hero-metric-note">Weighted BC · mean success</span></a>
-      </div>
-    </section>
-
-    <section class="section shell" id="overview">
-      <div class="section-heading">
-        <div class="section-number">01 <span>/</span> Overview</div>
-        <h2>Progress is more than<br class="desktop-break"> the passage of time.</h2>
-        <p>Similar-looking observations can represent fundamentally different task states. A useful progress signal should distinguish meaningful advances, sustained progress, and setbacks.</p>
-      </div>
-      <div class="explorer-panel" aria-label="Interactive progress trace">
+      <div class="explorer-panel" id="trace-explorer" aria-label="Interactive progress trace">
         <div class="explorer-top"><div class="explorer-tabs" role="group" aria-label="Select rollout"><button data-rollout="failure" class="seg active" aria-pressed="true">Loss without recovery</button><button data-rollout="success" class="seg" aria-pressed="false">Recovery and success</button></div><span class="micro">Recorded in LIBERO simulation</span></div>
         <div class="explorer-body">
           <div class="explorer-observation">
