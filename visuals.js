@@ -24,6 +24,46 @@ function sprite(el,meta,index){
   el.style.backgroundPosition=(meta.cols>1?100*col/(meta.cols-1):0)+'% '+(meta.rows>1?100*row/(meta.rows-1):0)+'%';
 }
 let traceData, caseName='failure', camera='image', traceIndex=14;
+let traceTimer=null,tracePlaying=false,traceStopIndex=null,traceSpeed=1;
+function playbackState(id,playing){
+  const b=$('#'+id);
+  b.setAttribute('aria-pressed',String(playing));
+  b.querySelector('.play-icon').textContent=playing?'Ⅱ':'▶';
+  b.querySelector('.play-text').textContent=playing?'Pause':'Play';
+}
+function pauseTrace(){
+  clearTimeout(traceTimer);traceTimer=null;tracePlaying=false;playbackState('trace-play',false);
+  $('#overview .play-rate').textContent='1×';
+}
+function scheduleTrace(){
+  const controls=traceData.cases[caseName].imageControls;
+  const last=traceStopIndex===null?controls.length-1:traceStopIndex;
+  if(!tracePlaying || traceIndex>=last){pauseTrace();return;}
+  traceTimer=setTimeout(()=>{
+    if(!tracePlaying)return;
+    traceIndex++;updateTrace();scheduleTrace();
+  },(controls[traceIndex+1]-controls[traceIndex])/traceData.fps*1000/traceSpeed);
+}
+function playTrace(stopIndex=null,speed=1){
+  if(!traceData)return;
+  pauseMatch();pauseTrace();traceStopIndex=stopIndex;traceSpeed=speed;
+  const last=traceData.cases[caseName].imageControls.length-1;
+  if(traceIndex>=last)traceIndex=0;
+  tracePlaying=true;playbackState('trace-play',true);
+  $('#overview .play-rate').textContent=speed+'×';
+  updateTrace();scheduleTrace();
+}
+function replayLoss(){
+  if(!traceData)return;
+  pauseTrace();caseName='failure';camera='image';
+  active($('[data-rollout="failure"]'),'[data-rollout]');
+  active($('[data-camera="image"]'),'[data-camera]');
+  const controls=traceData.cases.failure.imageControls;
+  traceIndex=controls.findIndex(v=>v>=55);
+  buildEventButtons();updateTrace();
+  // Reveal the actual recorded loss window, not an interpolated animation.
+  playTrace(controls.findIndex(v=>v>=100),0.5);
+}
 function traceChart(){
   if(!traceData)return;
   const d=traceData.cases[caseName],control=d.imageControls[traceIndex],el=$('#trace-chart'),w=svgWidth(el),h=w<400?270:300,m={l:40,r:16,t:46,b:38},pw=w-m.l-m.r,ph=h-m.t-m.b;
@@ -73,19 +113,48 @@ function buildEventButtons(){
   const events=[{label:'Start',control:0},...d.keyEvents];
   for(const e of events){
     const b=document.createElement('button');b.className='event-chip';b.textContent=e.label+' · '+e.control;
-    b.addEventListener('click',()=>{traceIndex=d.imageControls.findIndex(v=>v>=e.control);if(traceIndex<0)traceIndex=d.imageControls.length-1;updateTrace()});
+    b.addEventListener('click',()=>{pauseTrace();traceIndex=d.imageControls.findIndex(v=>v>=e.control);if(traceIndex<0)traceIndex=d.imageControls.length-1;updateTrace()});
     $('#event-jumps').append(b);
   }
 }
 fetch('assets/timeline.json').then(r=>{if(!r.ok)throw Error('Trace unavailable');return r.json()}).then(d=>{
   traceData=d;
-  $$('[data-rollout]').forEach(b=>b.addEventListener('click',()=>{caseName=b.dataset.rollout;active(b,'[data-rollout]');const d=traceData.cases[caseName];traceIndex=d.imageControls.findIndex(v=>v>=d.keyEvents[0].control);buildEventButtons();updateTrace()}));
+  $$('[data-rollout]').forEach(b=>b.addEventListener('click',()=>{pauseTrace();caseName=b.dataset.rollout;active(b,'[data-rollout]');const d=traceData.cases[caseName];traceIndex=d.imageControls.findIndex(v=>v>=d.keyEvents[0].control);buildEventButtons();updateTrace()}));
   $$('[data-camera]').forEach(b=>b.addEventListener('click',()=>{camera=b.dataset.camera;active(b,'[data-camera]');updateTrace()}));
-  $('#timeline-slider').addEventListener('input',e=>{traceIndex=Number(e.target.value);updateTrace()});
+  $('#timeline-slider').addEventListener('input',e=>{pauseTrace();traceIndex=Number(e.target.value);updateTrace()});
+  $('#trace-play').disabled=false;
+  $('#trace-play').addEventListener('click',()=>tracePlaying?pauseTrace():playTrace());
+  $('#replay-moment').addEventListener('click',()=>{
+    // Scroll first, then play when the viewer can actually see the frames.
+    pauseTrace();caseName='failure';camera='image';
+    const panel=$('.explorer-panel');
+    let attempts=0;
+    function startWhenVisible(){
+      const box=panel.getBoundingClientRect();
+      if(box.top<innerHeight*.72 && box.top>-box.height*.7){replayLoss();return;}
+      if(++attempts<30)setTimeout(startWhenVisible,100);
+    }
+    setTimeout(startWhenVisible,100);
+  });
   buildEventButtons();updateTrace();
 }).catch(()=>{$('#trace-chart').textContent='The interactive trace could not be loaded. The full videos remain available below.'});
 
 let matchData,matchIndex=14,matchProfile='weights';
+let matchTimer=null,matchPlaying=false;
+function pauseMatch(){clearTimeout(matchTimer);matchTimer=null;matchPlaying=false;playbackState('match-play',false)}
+function playMatch(){
+  if(!matchData)return;
+  pauseTrace();pauseMatch();
+  if(matchIndex>=matchData.queryFrames.length-1)matchIndex=0;
+  matchPlaying=true;playbackState('match-play',true);updateMatch();
+  function next(){
+    if(!matchPlaying)return;
+    if(matchIndex>=matchData.queryFrames.length-1){pauseMatch();return;}
+    matchIndex++;updateMatch();
+    matchTimer=setTimeout(next,720);
+  }
+  matchTimer=setTimeout(next,720);
+}
 function matchingChart(){
   if(!matchData)return;
   const d=matchData,el=$('#match-chart'),w=svgWidth(el),h=222,m={l:39,r:15,t:30,b:35},pw=w-m.l-m.r,ph=h-m.t-m.b;
@@ -116,16 +185,20 @@ function updateMatch(){
   $('#progress-number').textContent=f3(d.progress[matchIndex]);
   $('#match-count').textContent=(matchIndex+1)+' / 24';$('#match-slider').value=matchIndex;
   $$('.reference-cell').forEach(e=>e.classList.toggle('matched',Number(e.dataset.anchor)===best));
+  $$('.anchor-track i').forEach((e,i)=>e.classList.toggle('matched',i===best));
   matchingChart();
 }
 fetch('assets/matching.json').then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>{
   matchData=d;
+  d.phases.forEach(()=>$('#anchor-track').append(document.createElement('i')));
   [0,3,6,9,13,16,20,23].forEach(i=>{
     const el=document.createElement('div');el.className='reference-cell';el.dataset.anchor=i;
     el.innerHTML='<div class="sprite-frame" role="img" aria-label="Reference anchor '+(i+1)+'"></div><span>'+Math.round(d.phases[i]*100)+'%</span>';
     sprite(el.querySelector('.sprite-frame'),d.reference,i);$('#reference-rail').append(el);
   });
-  $('#match-slider').addEventListener('input',e=>{matchIndex=Number(e.target.value);updateMatch()});
+  $('#match-slider').addEventListener('input',e=>{pauseMatch();matchIndex=Number(e.target.value);updateMatch()});
+  $('#match-play').disabled=false;
+  $('#match-play').addEventListener('click',()=>matchPlaying?pauseMatch():playMatch());
   $$('[data-match-profile]').forEach(b=>b.addEventListener('click',()=>{matchProfile=b.dataset.matchProfile;active(b,'[data-match-profile]');matchingChart()}));updateMatch();
 }).catch(()=>{$('#match-chart').textContent='Reference example could not be loaded.'});
 
@@ -237,3 +310,14 @@ function renderCharts(){mobileLocal();drawDepth();globalChart();dotPlot('#action
 renderCharts();
 let resizeTimer;
 window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(renderCharts,100)});
+
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pauseTrace();pauseMatch()}});
+$$('video').forEach(v=>v.addEventListener('play',()=>{pauseTrace();pauseMatch()}));
+if('IntersectionObserver' in window){
+  const playbackObserver=new IntersectionObserver(entries=>entries.forEach(e=>{
+    if(e.isIntersecting)return;
+    if(e.target.id==='overview' && tracePlaying)pauseTrace();
+    if(e.target.id==='method' && matchPlaying)pauseMatch();
+  }),{threshold:0});
+  playbackObserver.observe($('#overview'));playbackObserver.observe($('#method'));
+}

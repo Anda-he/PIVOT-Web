@@ -22,11 +22,51 @@ document.querySelectorAll('.gallery-button').forEach(button => {
     });
   });
 });
-// Do not play several large demonstration clips at once.
-document.querySelectorAll('video').forEach(video => {
-  video.addEventListener('play', () => {
-    document.querySelectorAll('video').forEach(other => {
-      if (other !== video) other.pause();
+
+// Play independent examples side by side on request; ordinary video playback
+// still stops other videos. No automatic audio or background playback.
+const videos=[...document.querySelectorAll('video')];
+let paired=null;
+function setPair(button,on){
+  button.setAttribute('aria-pressed',String(on));
+  button.querySelector('.play-icon').textContent=on?'Ⅱ':'▶';
+  button.querySelector('.play-text').textContent=on?'Pause both':'Play both';
+}
+function stopPair(){
+  if(!paired)return;
+  const old=paired;paired=null;
+  setPair(old.button,false);
+  old.videos.forEach(v=>v.pause());
+}
+document.querySelectorAll('.pair-play').forEach(button=>{
+  button.addEventListener('click',()=>{
+    if(paired?.button===button){stopPair();return;}
+    stopPair();videos.forEach(v=>v.pause());
+    const pair=[...document.querySelectorAll('#'+button.dataset.pair+' video')];
+    paired={button,videos:pair};
+    setPair(button,true);
+    pair.forEach(v=>{
+      v.currentTime=0;
+      v.play().catch(()=>{if(paired?.button===button)stopPair()});
     });
   });
 });
+videos.forEach(video=>{
+  video.addEventListener('play',()=>{
+    if(paired?.videos.includes(video))return;
+    stopPair(); videos.forEach(other=>{if(other!==video)other.pause()});
+  });
+  video.addEventListener('ended',()=>{
+    if(paired?.videos.includes(video) && paired.videos.every(v=>v.ended || v.paused))stopPair();
+  });
+  video.addEventListener('pause',()=>{
+    if(paired?.videos.includes(video) && paired.videos.every(v=>v.paused))stopPair();
+  });
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopPair();videos.forEach(v=>v.pause())}});
+if('IntersectionObserver' in window){
+  const observer=new IntersectionObserver(entries=>entries.forEach(e=>{
+    if(!e.isIntersecting && paired?.button.dataset.pair===e.target.id)stopPair();
+  }),{threshold:0});
+  document.querySelectorAll('.video-grid').forEach(el=>observer.observe(el));
+}

@@ -4,15 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="PIVOT estimates fine-grained robot task progress from frozen vision–language–action representations and one successful demonstration.">
+  <link rel="canonical" href="https://anda-he.github.io/PIVOT-Web/">
   <meta name="theme-color" content="#f7f9f8">
   <meta property="og:title" content="PIVOT — Reference-Calibrated Progress">
   <meta property="og:description" content="One successful demonstration. Frozen VLAs. Fine-grained progress feedback.">
   <meta property="og:image" content="assets/overview.webp">
   <title>PIVOT — Reference-Calibrated Progress</title>
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <script src="script.js?v=3" defer></script>
-  <script src="visuals.js?v=3" defer></script>
+  <script src="script.js?v=4" defer></script>
+  <script src="visuals.js?v=4" defer></script>
+  <script src="motion.js?v=4" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -24,6 +26,7 @@
       </nav>
       <a class="nav-code" href="https://github.com/Anda-he/PIVOT-CodeBase">GitHub <span aria-hidden="true">↗</span></a>
     </div>
+    <div class="reading-track" aria-hidden="true"><div id="reading-progress"></div></div>
   </header>
   <main id="main">
     <section class="hero shell" id="top">
@@ -50,7 +53,7 @@
           <figure><img src="assets/hero-70.webp" alt="The grey mug is slipping away at control 70." width="224" height="224"><figcaption><span class="state-label lost"><i class="mini-dot teal"></i> Lost</span><span>Control 70</span></figcaption></figure>
         </div>
         <div class="moment-scores"><div><span>PIVOT</span><strong class="accent">0.331 <i>→</i> 0.185 <b>↓</b></strong></div><div><span>TOPReward</span><strong>0.271 <i>→</i> 0.302 <b>↑</b></strong></div></div>
-        <div class="moment-bottom"><p>The grey mug loses contact at control 67. Scores use a separate fixed display scale for each method.</p><a href="#overview" class="text-link">Explore the trace <span>↓</span></a></div>
+        <div class="moment-bottom"><p>The grey mug loses contact at control 67. Scores use a separate fixed display scale for each method.</p><a href="#overview" id="replay-moment" class="text-link replay-link"><span class="play-icon" aria-hidden="true">▶</span> Replay grasp loss <span aria-hidden="true">↓</span></a></div>
       </div>
     </section>
 
@@ -75,7 +78,7 @@
             <div class="live-values"><div><span class="legend-line red"></span><span>PIVOT</span><strong id="pivot-value">—</strong><small id="pivot-sample"></small></div><div><span class="legend-line muted"></span><span>TOPReward</span><strong id="top-value">—</strong><small id="top-sample"></small></div></div>
           </div>
         </div>
-        <div class="timeline-control"><label for="timeline-slider">Scrub recorded observations <span id="timeline-count"></span></label><input id="timeline-slider" type="range" min="0" max="104" value="14" step="1"><div class="event-jumps" id="event-jumps"></div></div>
+        <div class="timeline-control"><label for="timeline-slider">Scrub recorded observations <span id="timeline-count"></span></label><div class="playback-row"><button class="playback-button" id="trace-play" type="button" aria-pressed="false" disabled><span class="play-icon" aria-hidden="true">▶</span><span class="play-text">Play</span></button><input id="timeline-slider" type="range" min="0" max="104" value="14" step="1"><span class="play-rate">1×</span></div><div class="event-jumps" id="event-jumps"></div></div>
         <div class="chart-note">Scores use a separate fixed display scale for each method, shared across the two rollouts. Points are measured samples; connecting lines guide the eye, not interpolated rewards. Grasp state comes from the simulator's contact predicate.</div>
       </div>
       <details class="paper-figure"><summary>View the paper overview figure</summary><figure class="figure-card"><img src="assets/overview.webp" alt="Paper overview with recorded continuations and progress estimates." width="1600" height="763" loading="lazy"><figcaption><span class="figure-index">Paper Fig. 1</span><span>Fine-grained progress feedback for robot control.</span></figcaption></figure></details>
@@ -91,7 +94,7 @@
         <div class="matching-panel">
           <div class="matching-top"><div><span class="micro">A real OXE example · π₀.₅</span><h3>Read a single observation against a reference</h3></div><span class="tag">24 reference observations</span></div>
           <p class="match-task"><strong>Task:</strong> Pick up the blue cup and put it into the brown cup.</p>
-          <div class="reference-rail" id="reference-rail" aria-label="Sampled reference observations"></div>
+          <div class="reference-rail" id="reference-rail" aria-label="Sampled reference observations"></div><div class="anchor-track" id="anchor-track" aria-hidden="true"></div>
           <div class="matching-body">
             <div class="matching-frames">
               <figure><span class="micro">Current observation</span><div id="match-query" class="sprite-frame" role="img" aria-label="Query observation"></div><figcaption id="match-query-caption">Query frame</figcaption></figure>
@@ -100,7 +103,7 @@
             <div class="matching-profile"><div class="profile-header"><h3>Match profile</h3><div class="view-toggle" role="group" aria-label="Matching profile"><button class="seg active" data-match-profile="weights" aria-pressed="true">Phase weights</button><button class="seg" data-match-profile="raw" aria-pressed="false">Raw matches</button></div></div><div id="match-chart" class="chart-canvas" role="img" aria-label="Raw Gaussian matching weights across every reference observation"></div><div class="profile-legend"><i class="legend-line teal"></i> <span id="profile-legend-text">Share of match weight (sums to 1)</span> <i class="legend-line red dashed"></i> Weighted phase</div></div>
           </div>
           <div class="score-flow"><div><span>Phase position</span><strong id="phase-number">—</strong><small>Relative location</small></div><b>+</b><div><span>Matching correction</span><strong id="correction-number">—</strong><small>Calibrated strength</small></div><b>=</b><div class="flow-output"><span>PIVOT progress</span><strong id="progress-number">—</strong><small>Raw, unclipped score</small></div></div>
-          <div class="timeline-control"><label for="match-slider">Move through a separate query trajectory <span id="match-count"></span></label><input type="range" id="match-slider" min="0" max="23" value="14" step="1"></div>
+          <div class="timeline-control"><label for="match-slider">Move through a separate query trajectory <span id="match-count"></span></label><div class="playback-row"><button class="playback-button" id="match-play" type="button" aria-pressed="false" disabled><span class="play-icon" aria-hidden="true">▶</span><span class="play-text">Play</span></button><input type="range" id="match-slider" min="0" max="23" value="14" step="1"><span class="play-rate">Sampled frames</span></div></div>
           <p class="chart-note">Actual cached frozen VLA features from the released OXE example (front-camera display; features use front and wrist views). All 24 anchors contribute to the score; the rail shows representative frames. Phase weights locate the observation; raw matches preserve their strength. The strongest match is not an annotated correspondence.</p>
         </div>
         <details class="paper-figure"><summary>View the paper's complete method diagram</summary><figure class="figure-card method-figure"><img src="assets/method.webp" alt="PIVOT reference-only calibration and progress scoring diagram." width="1600" height="665" loading="lazy"><figcaption><span class="figure-index">Method</span><span>Reference-only phase and matching-strength calibration.</span></figcaption></figure></details>
@@ -162,12 +165,14 @@
           <p>Full recordings and cross-domain examples complement the interactive traces above. Play a clip to inspect its complete execution.</p>
         </div>
         <div class="demo-heading"><span class="section-kicker">A / Local progress</span><h3>Grasp loss and recovery</h3><p>Two LIBERO rollouts, one recovering and succeeding, the other losing grasp without recovery.</p></div>
-        <div class="video-grid">
+        <div class="paired-controls"><button type="button" class="playback-button pair-play" data-pair="grasp-pair" aria-pressed="false"><span class="play-icon" aria-hidden="true">▶</span><span class="play-text">Play both</span></button><span>Independent recordings · start together</span></div>
+        <div class="video-grid" id="grasp-pair">
           <article class="video-card"><div class="video-label"><span class="mini-dot red"></span> A · Recovery and success</div><video controls muted playsinline preload="none" poster="assets/grasp-held.jpg" src="assets/grasp-held.mp4" aria-label="Recovery and successful rollout"></video><p>A lost grasp is restored before the task reaches success.</p></article>
           <article class="video-card"><div class="video-label"><span class="mini-dot teal"></span> B · Loss without recovery</div><video controls muted playsinline preload="none" poster="assets/grasp-lost.jpg" src="assets/grasp-lost.mp4" aria-label="Rollout with grasp loss without recovery"></video><p>The mug slips away and the execution does not recover.</p></article>
         </div>
         <div class="demo-heading spaced"><span class="section-kicker">B / Cross-domain examples</span><h3>New appearances, related tasks</h3><p>Two qualitative examples from Open X-Embodiment. The reference location is model-estimated, rather than a ground-truth correspondence.</p></div>
-        <div class="video-grid">
+        <div class="paired-controls"><button type="button" class="playback-button pair-play" data-pair="domain-pair" aria-pressed="false"><span class="play-icon" aria-hidden="true">▶</span><span class="play-text">Play both</span></button><span>Independent recordings · start together</span></div>
+        <div class="video-grid" id="domain-pair">
           <article class="video-card"><div class="video-label">Hydra <span class="arrow">→</span> VIOLA</div><video controls muted playsinline preload="none" poster="assets/cross-coffee.jpg" src="assets/cross-coffee.mp4" aria-label="Cross-domain coffee task"></video><p>Insert a coffee pod and close the lid.</p></article>
           <article class="video-card"><div class="video-label">Jaco <span class="arrow">→</span> Berkeley</div><video controls muted playsinline preload="none" poster="assets/cross-cup.jpg" src="assets/cross-cup.mp4" aria-label="Cross-domain cup-placement task"></video><p>Move a held cup into a receptacle.</p></article>
         </div>
