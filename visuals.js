@@ -23,6 +23,61 @@ function sprite(el,meta,index){
   el.style.backgroundSize=(meta.cols*100)+'% '+(meta.rows*100)+'%';
   el.style.backgroundPosition=(meta.cols>1?100*col/(meta.cols-1):0)+'% '+(meta.rows>1?100*row/(meta.rows-1):0)+'%';
 }
+let teaserControls=[50,65,70],teaserIndex=2,teaserTimer=null,teaserPlaying=false;
+function drawTeaser(){
+  if(!traceData)return;
+  const el=$('#teaser-chart'),w=svgWidth(el),compact=w<500,h=compact?183:215,m={l:35,r:17,t:30,b:36};
+  const pw=w-m.l-m.r,ph=h-m.t-m.b,x=t=>m.l+(t-50)/40*pw,y=v=>m.t+(1-v/.4)*ph;
+  const d=traceData.cases.failure,control=teaserControls[teaserIndex];
+  let s='';
+  s+=rect(x(67),m.t,x(90)-x(67),ph,'#f2e8e5');
+  [0,.2,.4].forEach(v=>{s+=line(m.l,y(v),w-m.r,y(v),'#cbd9da');s+=txt(m.l-6,y(v)+4,v.toFixed(1),'text-anchor="end" class="axis-label"')});
+  [50,60,70,80,90].forEach(v=>s+=txt(x(v),h-19,v,'text-anchor="middle" class="axis-label"'));
+  s+=txt(m.l,12,'Display score','class="axis-label"');s+=txt(w-m.r,h-1,'Control step','text-anchor="end" class="axis-label" font-size="9"');
+  s+=line(x(67),m.t-5,x(67),h-m.b,C.red,'stroke-width="1.4" stroke-dasharray="4 4"');
+  s+=txt(x(67),m.t-10,'Grasp lost · 67','text-anchor="middle" font-weight="700" font-size="'+(compact?10:12)+'" fill="'+C.red+'"');
+  for(const [key,color] of [['topreward',C.gray],['pivot',C.red]]){
+    const points=d.scores[key].filter(p=>p[0]>=50&&p[0]<=90);
+    s+='<polyline points="'+points.map(p=>x(p[0]).toFixed(2)+','+y(p[1]).toFixed(2)).join(' ')+'" fill="none" stroke="'+color+'" stroke-width="'+(key==='pivot'?3:2.2)+'" stroke-linecap="round" stroke-linejoin="round"/>';
+    points.forEach(p=>s+=circle(x(p[0]),y(p[1]),2.5,color));
+    const point=points.find(p=>p[0]===control);
+    if(point)s+=circle(x(control),y(point[1]),5.8,color,'stroke="white" stroke-width="2"');
+  }
+  s+=line(x(control),m.t,x(control),h-m.b,C.ink,'opacity=".5" stroke-width="1.2"');
+  draw(el,w,h,s,'Measured PIVOT and TOPReward scores around contact loss at control 67 (shaded period follows loss); separate fixed display scales.');
+  $$('.teaser-frame').forEach(frame=>frame.classList.toggle('selected',Number(frame.dataset.control)===control));
+}
+function pauseTeaser(){
+  clearTimeout(teaserTimer);teaserTimer=null;teaserPlaying=false;
+  const b=$('#teaser-play');b.setAttribute('aria-pressed','false');b.querySelector('.play-icon').textContent='▶';b.querySelector('.play-text').textContent='Replay sequence';
+}
+function playTeaser(){
+  if(!traceData)return;
+  pauseTeaser();pauseTrace();pauseMatch();teaserPlaying=true;teaserIndex=0;
+  const b=$('#teaser-play');b.setAttribute('aria-pressed','true');b.querySelector('.play-icon').textContent='Ⅱ';b.querySelector('.play-text').textContent='Pause';
+  drawTeaser();
+  function next(){
+    if(!teaserPlaying)return;
+    if(teaserIndex===teaserControls.length-1){pauseTeaser();return;}
+    teaserIndex++;drawTeaser();
+    teaserTimer=setTimeout(next,teaserIndex===1||teaserIndex===2?1250:650);
+  }
+  teaserTimer=setTimeout(next,650);
+}
+function initTeaser(){
+  drawTeaser();
+  const b=$('#teaser-play');b.disabled=false;b.addEventListener('click',()=>teaserPlaying?pauseTeaser():playTeaser());
+  if('IntersectionObserver' in window){
+    let hasPlayed=false;
+    const observer=new IntersectionObserver(entries=>entries.forEach(e=>{
+      if(!e.isIntersecting){if(teaserPlaying)pauseTeaser();return;}
+      if(!hasPlayed && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+        hasPlayed=true;playTeaser();
+      }
+    }),{threshold:.58});
+    observer.observe($('#hero-teaser'));
+  }
+}
 let traceData, caseName='failure', camera='image', traceIndex=14;
 let traceTimer=null,tracePlaying=false,traceStopIndex=null,traceSpeed=1;
 function playbackState(id,playing){
@@ -46,7 +101,7 @@ function scheduleTrace(){
 }
 function playTrace(stopIndex=null,speed=1){
   if(!traceData)return;
-  pauseMatch();pauseTrace();traceStopIndex=stopIndex;traceSpeed=speed;
+  pauseTeaser();pauseMatch();pauseTrace();traceStopIndex=stopIndex;traceSpeed=speed;
   const last=traceData.cases[caseName].imageControls.length-1;
   if(traceIndex>=last)traceIndex=0;
   tracePlaying=true;playbackState('trace-play',true);
@@ -119,6 +174,7 @@ function buildEventButtons(){
 }
 fetch('assets/timeline.json').then(r=>{if(!r.ok)throw Error('Trace unavailable');return r.json()}).then(d=>{
   traceData=d;
+  initTeaser();
   $$('[data-rollout]').forEach(b=>b.addEventListener('click',()=>{pauseTrace();caseName=b.dataset.rollout;active(b,'[data-rollout]');const d=traceData.cases[caseName];traceIndex=d.imageControls.findIndex(v=>v>=d.keyEvents[0].control);buildEventButtons();updateTrace()}));
   $$('[data-camera]').forEach(b=>b.addEventListener('click',()=>{camera=b.dataset.camera;active(b,'[data-camera]');updateTrace()}));
   $('#timeline-slider').addEventListener('input',e=>{pauseTrace();traceIndex=Number(e.target.value);updateTrace()});
@@ -144,7 +200,7 @@ let matchTimer=null,matchPlaying=false;
 function pauseMatch(){clearTimeout(matchTimer);matchTimer=null;matchPlaying=false;playbackState('match-play',false)}
 function playMatch(){
   if(!matchData)return;
-  pauseTrace();pauseMatch();
+  pauseTeaser();pauseTrace();pauseMatch();
   if(matchIndex>=matchData.queryFrames.length-1)matchIndex=0;
   matchPlaying=true;playbackState('match-play',true);updateMatch();
   function next(){
@@ -311,8 +367,8 @@ renderCharts();
 let resizeTimer;
 window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(renderCharts,100)});
 
-document.addEventListener('visibilitychange',()=>{if(document.hidden){pauseTrace();pauseMatch()}});
-$$('video').forEach(v=>v.addEventListener('play',()=>{pauseTrace();pauseMatch()}));
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pauseTeaser();pauseTrace();pauseMatch()}});
+$$('video').forEach(v=>v.addEventListener('play',()=>{pauseTeaser();pauseTrace();pauseMatch()}));
 if('IntersectionObserver' in window){
   const playbackObserver=new IntersectionObserver(entries=>entries.forEach(e=>{
     if(e.isIntersecting)return;
@@ -321,3 +377,5 @@ if('IntersectionObserver' in window){
   }),{threshold:0});
   playbackObserver.observe($('#overview'));playbackObserver.observe($('#method'));
 }
+
+let teaserResize;addEventListener('resize',()=>{clearTimeout(teaserResize);teaserResize=setTimeout(drawTeaser,100)});

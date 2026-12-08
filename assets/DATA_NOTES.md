@@ -6,3 +6,5 @@
 - The four local-event images are panels from the existing paper figure; the gallery uses existing qualitative figures. The four videos are compressed viewing copies of the supplement's recordings.
 
 Data attribution: [Open X-Embodiment](https://robotics-transformer-x.github.io/), [Berkeley UR5 Demonstration Dataset](https://sites.google.com/view/berkeley-ur5/home) (Lawrence Yunliang Chen, Simeon Adebola and Ken Goldberg), and [LIBERO](https://github.com/Lifelong-Robot-Learning/LIBERO). Dataset and model permissions remain those of the original sources.
+
+The homepage contact-loss teaser uses the 224×224 crops at controls 50, 65 and 70 from `failure-front.webp`. Its plot displays all measured scores from controls 50–90 recorded in `timeline.json`, in the same per-method display normalization as the full trace. The contact-loss marker is the recorded simulator predicate transition (67). Playback changes only the selected observation and cursor.

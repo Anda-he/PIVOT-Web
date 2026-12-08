@@ -10,11 +10,11 @@
   <meta property="og:description" content="One successful demonstration. Frozen VLAs. Fine-grained progress feedback.">
   <meta property="og:image" content="assets/overview.webp">
   <title>PIVOT — Reference-Calibrated Progress</title>
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <script src="script.js?v=4" defer></script>
-  <script src="visuals.js?v=4" defer></script>
-  <script src="motion.js?v=4" defer></script>
+  <script src="script.js?v=5" defer></script>
+  <script src="visuals.js?v=5" defer></script>
+  <script src="motion.js?v=5" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -31,29 +31,44 @@
   <main id="main">
     <section class="hero shell" id="top">
       <div class="hero-copy">
-        <div class="eyebrow"><span class="status-dot"></span> Robot learning · Progress estimation</div>
         <h1><span class="accent">PIVOT:</span> Reference-Calibrated Progress from Vision–Language–Action Representations</h1>
-        <p class="lead">PIVOT estimates how far a robot has progressed using one successful demonstration and a frozen vision–language–action model. No separate reward-model training.</p>
         <div class="byline">
           <strong>ANDA HE<sup>1</sup></strong><span class="byline-sep"></span><strong>Haojian Huang<sup>2</sup></strong>
         </div>
         <div class="affiliations"><span><sup>1</sup> University of Wisconsin–Madison</span><span><sup>2</sup> The University of Hong Kong</span></div>
         <div class="hero-links">
           <a class="button primary" href="https://github.com/Anda-he/PIVOT-CodeBase"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.76-.24.76-.53v-2.16c-3.12.68-3.78-1.33-3.78-1.33-.51-1.29-1.25-1.63-1.25-1.63-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 .1 2.1 1.2 3.2.8.11-.73.39-1.23.71-1.51-2.49-.28-5.1-1.24-5.1-5.54 0-1.23.44-2.24 1.16-3.02-.12-.28-.51-1.43.11-2.98 0 0 .94-.31 3.08 1.15a10.6 10.6 0 0 1 5.61 0c2.14-1.46 3.07-1.15 3.07-1.15.62 1.55.23 2.7.11 2.98.72.78 1.16 1.79 1.16 3.02 0 4.31-2.62 5.25-5.12 5.53.4.35.76 1.03.76 2.07v3.3c0 .29.2.64.77.53A11.2 11.2 0 0 0 12 .8z"/></svg> Code <span aria-hidden="true">↗</span></a>
-          <a class="button secondary" href="#results">Explore results <span aria-hidden="true">↓</span></a>
+          <a class="button secondary" href="#results">Results <span aria-hidden="true">↓</span></a>
+          <a class="button secondary" href="#demos">Demos <span aria-hidden="true">↓</span></a>
           <span class="paper-status">Preprint forthcoming</span>
         </div>
+        <p class="lead">Fine-grained robot progress from <strong>one successful demonstration</strong> and a frozen vision–language–action model.</p>
       </div>
-      <div class="hero-visual moment">
-        <div class="visual-head"><span class="micro">Why fine-grained progress?</span><span class="tag">Recorded in LIBERO simulation</span></div>
-        <h2>Did the gripper keep its grasp?</h2>
-        <div class="moment-frames">
-          <figure><img src="assets/hero-65.webp" alt="The grey mug is held at control 65." width="224" height="224"><figcaption><span class="state-label held"><i class="mini-dot green"></i> Held</span><span>Control 65</span></figcaption></figure>
-          <div class="moment-arrow" aria-hidden="true">→</div>
-          <figure><img src="assets/hero-70.webp" alt="The grey mug is slipping away at control 70." width="224" height="224"><figcaption><span class="state-label lost"><i class="mini-dot teal"></i> Lost</span><span>Control 70</span></figcaption></figure>
+      <div class="hero-teaser" id="hero-teaser">
+        <div class="teaser-heading">
+          <div><span class="micro">The motivation</span><h2>Progress is not just time.</h2><p>A grasp can be lost in a few control steps. A progress signal should respond to that change.</p></div>
+          <span class="teaser-recording"><i class="mini-dot red"></i> Recorded LIBERO execution</span>
         </div>
-        <div class="moment-scores"><div><span>PIVOT</span><strong class="accent">0.331 <i>→</i> 0.185 <b>↓</b></strong></div><div><span>TOPReward</span><strong>0.271 <i>→</i> 0.302 <b>↑</b></strong></div></div>
-        <div class="moment-bottom"><p>The grey mug loses contact at control 67. Scores use a separate fixed display scale for each method.</p><a href="#overview" id="replay-moment" class="text-link replay-link"><span class="play-icon" aria-hidden="true">▶</span> Replay grasp loss <span aria-hidden="true">↓</span></a></div>
+        <div class="teaser-evidence"><div class="teaser-observations"><div class="teaser-panel-title">Recorded observations <span>Control step</span></div><div class="teaser-filmstrip" aria-label="Three recorded observations in chronological order">
+          <figure class="teaser-frame" data-control="50"><img src="assets/teaser-50.webp" width="224" height="224" alt="Recorded front-camera observation at control 50, mug not held"><figcaption><span class="state-label lost"><i class="mini-dot teal"></i>Not held</span><span>50</span></figcaption></figure>
+          <figure class="teaser-frame" data-control="65"><img src="assets/teaser-65.webp" width="224" height="224" alt="Recorded front-camera observation at control 65, mug held"><figcaption><span class="state-label held"><i class="mini-dot green"></i>Held</span><span>65</span></figcaption></figure>
+          <figure class="teaser-frame" data-control="70"><img src="assets/teaser-70.webp" width="224" height="224" alt="Recorded front-camera observation at control 70, mug lost"><figcaption><span class="state-label lost"><i class="mini-dot teal"></i>Lost</span><span>70</span></figcaption></figure>
+        </div></div>
+        <div class="teaser-scores"><div class="teaser-plot-head">
+          <div class="teaser-legend"><span><i class="legend-line red"></i> PIVOT</span><span><i class="legend-line muted"></i> TOPReward</span></div>
+          <button class="teaser-play" id="teaser-play" type="button" aria-pressed="false" disabled><span aria-hidden="true" class="play-icon">▶</span><span class="play-text">Replay sequence</span></button>
+        </div>
+        <div class="chart-canvas teaser-chart" id="teaser-chart" role="img" aria-label="Measured progress scores around a grasp loss at control 67"></div></div></div>
+        <div class="teaser-bottom">
+          <p>At grasp loss, PIVOT’s score drops from <strong>0.331 to 0.185</strong>; TOPReward’s rises from 0.271 to 0.302. Each method uses its own fixed display scale.</p>
+          <a href="#overview" id="replay-moment" class="text-link replay-link">Explore the full trajectory <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+      <div class="hero-results" aria-label="Main results">
+        <a href="#results"><span class="micro">Global progress</span><strong>0.892</strong><span class="hero-metric-note">VOC₀ · OXE</span></a>
+        <a href="#local-results"><span class="micro">Local progress</span><strong>87.4<span>%</span></strong><span class="hero-metric-note">State-gain ranking accuracy</span></a>
+        <a href="#action-results"><span class="micro">Action selection</span><strong>+15.5<span> pp</span></strong><span class="hero-metric-note">LIBERO-PRO vs. random</span></a>
+        <a href="#bc-results"><span class="micro">Policy learning</span><strong>43.1<span>%</span></strong><span class="hero-metric-note">Weighted BC · mean success</span></a>
       </div>
     </section>
 
@@ -132,14 +147,14 @@
           <div class="global-side"><span class="micro" id="global-metric-label">Progress estimation · VOC₀</span><h4>Against reward estimators</h4><div id="global-chart" class="chart-canvas" role="img" aria-label="Temporal ordering scores for PIVOT and baselines"></div><p class="chart-note">360 query trajectories across 45 task–domain groups.</p></div>
         </div>
       </article>
-      <article class="evidence-panel local-evidence">
+      <article class="evidence-panel local-evidence" id="local-results">
         <div class="evidence-header"><div><span class="micro">02 / Local progress</span><h3>Does the score rise at meaningful states?</h3><p>Four types of environment-defined state gains, 200 events across 14 tasks. Higher pairwise accuracy means the post-event observation is ranked higher.</p></div></div>
         
         <div class="matrix-scroll"><table class="local-matrix" id="local-matrix"><caption class="sr-only">Local gain pairwise accuracy by event category</caption><thead><tr><th scope="col">Scorer</th><th scope="col"><img class="event-column-image" src="assets/event-grasp.webp" alt="Grasp &amp; lift before and after" loading="lazy">Grasp &amp; lift<small>80 events</small></th><th scope="col"><img class="event-column-image" src="assets/event-surface.webp" alt="Surface placement before and after" loading="lazy">Surface placement<small>40 events</small></th><th scope="col"><img class="event-column-image" src="assets/event-container.webp" alt="Container entry before and after" loading="lazy">Container entry<small>40 events</small></th><th scope="col"><img class="event-column-image" src="assets/event-stack.webp" alt="Stacking before and after" loading="lazy">Stacking<small>40 events</small></th><th scope="col">Average</th></tr></thead><tbody></tbody></table></div>
         <div class="mobile-local"><div class="local-event-selector" role="group" aria-label="Choose a local progress event"><button class="seg active" data-event="0" aria-pressed="true">Grasp &amp; lift</button><button class="seg" data-event="1" aria-pressed="false">Surface</button><button class="seg" data-event="2" aria-pressed="false">Container</button><button class="seg" data-event="3" aria-pressed="false">Stacking</button></div><img id="mobile-event-image" src="assets/event-grasp.webp" alt="Grasp and lift before and after"><p id="mobile-event-title">Grasp and lift · 80 events</p><div id="mobile-local-chart" class="chart-canvas" role="img" aria-label="Local accuracy by scorer"></div></div>
         <div class="evidence-note"><strong>87.4%</strong><span>Overall PIVOT accuracy, compared with 69.1% using SigLIP and 67.1% using DINOv2 with the same estimator. Each event contributes eight dependent comparisons; events are weighted equally.</span></div>
       </article>
-      <article class="evidence-panel">
+      <article class="evidence-panel" id="action-results">
         <div class="evidence-header"><div><span class="micro">03 / Action selection</span><h3>Can progress feedback improve policy decisions?</h3><p>Candidate previews are scored with a frozen actor. Each panel uses its own benchmark protocol.</p></div></div>
         <div class="action-plots">
           <div><h4>LIBERO <span>1,200 episodes · 40 tasks</span></h4><div id="action-libero" class="chart-canvas" role="img" aria-label="LIBERO average success by selector"></div></div>
@@ -147,7 +162,7 @@
         </div>
         <div class="evidence-note"><strong>+15.5 pp</strong><span>LIBERO-PRO improvement over random selection. The actor remains unchanged; candidate evaluation uses five-control simulator previews.</span></div>
       </article>
-      <article class="evidence-panel">
+      <article class="evidence-panel" id="bc-results">
         <div class="evidence-header"><div><span class="micro">04 / Policy learning</span><h3>Can the same signal guide offline imitation?</h3><p>Reward-weighted behavior cloning on six LIBERO Long tasks, evaluated over three training seeds.</p></div></div>
         <div class="bc-evidence">
           <div><h4>Overall success across training seeds</h4><div id="bc-seeds" class="chart-canvas" role="img" aria-label="Behavior cloning success rates per training seed with means and sample standard deviations"></div><p class="chart-note">Dots: individual training seeds. Diamond and line: mean ± sample SD.</p></div>
