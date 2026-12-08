@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="PIVOT estimates fine-grained robot task progress from frozen vision–language–action representations and one successful demonstration.">
+  <meta name="theme-color" content="#f7f9f8">
+  <meta property="og:title" content="PIVOT — Reference-Calibrated Progress">
+  <meta property="og:description" content="One successful demonstration. Frozen VLAs. Fine-grained progress feedback.">
+  <meta property="og:image" content="assets/overview.webp">
+  <title>PIVOT — Reference-Calibrated Progress</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="nav-inner">
+      <a class="brand" href="#top" aria-label="PIVOT home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>PIVOT<span class="brand-dot">.</span></a>
+      <nav aria-label="Main navigation">
+        <a href="#overview">Overview</a><a href="#method">Method</a><a href="#results">Results</a><a href="#demos">Examples</a>
+      </nav>
+      <a class="nav-code" href="https://github.com/Anda-he/PIVOT-CodeBase">GitHub <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero shell" id="top">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="status-dot"></span> Robot learning · Progress estimation</div>
+        <h1><span class="accent">PIVOT:</span> Reference-Calibrated Progress from Vision–Language–Action Representations</h1>
+        <p class="lead">Fine-grained progress feedback from a frozen VLA and a single successful demonstration — without training a separate reward model.</p>
+        <div class="byline">
+          <strong>ANDA HE<sup>1</sup></strong><span class="byline-sep"></span><strong>Haojian Huang<sup>2</sup></strong>
+        </div>
+        <div class="affiliations"><span><sup>1</sup> University of Wisconsin–Madison</span><span><sup>2</sup> The University of Hong Kong</span></div>
+        <div class="hero-links">
+          <a class="button primary" href="https://github.com/Anda-he/PIVOT-CodeBase"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.76-.24.76-.53v-2.16c-3.12.68-3.78-1.33-3.78-1.33-.51-1.29-1.25-1.63-1.25-1.63-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 .1 2.1 1.2 3.2.8.11-.73.39-1.23.71-1.51-2.49-.28-5.1-1.24-5.1-5.54 0-1.23.44-2.24 1.16-3.02-.12-.28-.51-1.43.11-2.98 0 0 .94-.31 3.08 1.15a10.6 10.6 0 0 1 5.61 0c2.14-1.46 3.07-1.15 3.07-1.15.62 1.55.23 2.7.11 2.98.72.78 1.16 1.79 1.16 3.02 0 4.31-2.62 5.25-5.12 5.53.4.35.76 1.03.76 2.07v3.3c0 .29.2.64.77.53A11.2 11.2 0 0 0 12 .8z"/></svg> Code <span aria-hidden="true">↗</span></a>
+          <a class="button secondary" href="#results">Explore results <span aria-hidden="true">↓</span></a>
+          <span class="paper-status">Preprint forthcoming</span>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="visual-head"><span class="micro">01 / Motivation</span><span class="tag">One reference</span></div>
+        <div class="hero-player">
+          <video id="featured-video" muted playsinline preload="none" poster="assets/grasp-held.jpg" src="assets/grasp-held.mp4" aria-label="Recorded robot rollout with recovery and success"></video>
+          <button class="hero-play" id="hero-play" aria-label="Play the selected example"><span aria-hidden="true">▶</span> Play example</button>
+        </div>
+        <div class="hero-tabs" role="group" aria-label="Select rollout">
+          <button class="hero-tab active" data-hero="held" aria-pressed="true"><span class="mini-dot red"></span> Recovery &amp; success</button>
+          <button class="hero-tab" data-hero="lost" aria-pressed="false"><span class="mini-dot teal"></span> Loss without recovery</button>
+        </div>
+        <p id="featured-description" class="visual-caption">A grasp is lost and restored before the task succeeds. Watch how progress scores change through the manipulation.</p>
+      </div>
+    </section>
+
+    <section class="metrics shell" aria-label="Key experimental results">
+      <div class="metric"><span class="micro">01 / Temporal ordering</span><strong>0.892</strong><span>OXE VOC<sub>0</sub></span><small>45 task–domain groups</small></div>
+      <div class="metric"><span class="micro">02 / Local progress</span><strong>87.4<span>%</span></strong><span>Pairwise accuracy</span><small>200 state-gain events</small></div>
+      <div class="metric"><span class="micro">03 / Action selection</span><strong>64.8<span>%</span></strong><span>LIBERO-PRO success</span><small>8 position-swap tasks</small></div>
+      <div class="metric"><span class="micro">04 / Policy learning</span><strong>43.1<span>%</span></strong><span>Reward-weighted BC</span><small>Mean over 3 training seeds</small></div>
+    </section>
+
+    <section class="section shell" id="overview">
+      <div class="section-heading">
+        <div class="section-number">01 <span>/</span> Overview</div>
+        <h2>Progress is more than<br class="desktop-break"> the passage of time.</h2>
+        <p>Similar-looking observations can represent fundamentally different task states. A useful progress signal should distinguish meaningful advances, sustained progress, and setbacks.</p>
+      </div>
+      <figure class="figure-card">
+        <img src="assets/overview.webp" alt="PIVOT overview: local progress and regression examples, progress estimator comparisons, and action-selection results." width="1600" height="763" loading="lazy">
+        <figcaption><span class="figure-index">Fig. 01</span><span>Fine-grained progress feedback for robot control. Recorded continuations from a common history show how progress estimators respond to an advance or regression.</span></figcaption>
+      </figure>
+      <div class="insight-grid">
+        <article><span class="small-number">01</span><h3>Task-aware representations</h3><p>We use features from a frozen vision–language–action model trained for robotic manipulation.</p></article>
+        <article><span class="small-number">02</span><h3>One successful reference</h3><p>A demonstration establishes both an ordered task coordinate and the calibration signal.</p></article>
+        <article><span class="small-number">03</span><h3>Useful local feedback</h3><p>The same progress function can score action previews and weight offline imitation.</p></article>
+      </div>
+    </section>
+
+    <section class="section tinted" id="method">
+      <div class="shell">
+        <div class="section-heading">
+          <div class="section-number">02 <span>/</span> Method</div>
+          <h2>From reference matches<br class="desktop-break"> to progress feedback.</h2>
+          <p>PIVOT retains both where an observation matches the demonstration and how strongly it agrees with the reference execution.</p>
+        </div>
+        <figure class="figure-card method-figure">
+          <img src="assets/method.webp" alt="PIVOT method diagram: frozen VLA features, reference-only calibration, Gaussian matching, phase, matching strength, and progress." width="1600" height="665" loading="lazy">
+          <figcaption><span class="figure-index">Fig. 02</span><span>Reference-only calibration combines the phase estimate with matching strength. The VLA remains frozen.</span></figcaption>
+        </figure>
+        <div class="method-grid">
+          <div class="method-step"><span class="step-dot">1</span><div><h3>Encode</h3><p>Represent the successful trajectory and current observation using the same frozen VLA.</p></div></div>
+          <div class="method-step"><span class="step-dot">2</span><div><h3>Match</h3><p>Compare the observation across the demonstration to estimate its phase and match strength.</p></div></div>
+          <div class="method-step"><span class="step-dot">3</span><div><h3>Calibrate</h3><p>Use reference-only calibration to combine the two quantities into a single progress score.</p></div></div>
+        </div>
+        <div class="equation-card">
+          <div><span class="micro">Global progress</span><div class="equation"><i>G</i><sub>R</sub>(<i>z</i>) = <span class="eq-phase"><i>P</i><sub>R</sub>(<i>z</i>)</span> + <span class="eq-density"><i>s</i><sub>R</sub> log <i>D</i><sub>R</sub>(<i>z</i>)</span></div></div>
+          <div class="equation-key"><span><i class="mini-dot teal"></i> Phase position</span><span><i class="mini-dot red"></i> Calibrated matching strength</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section shell" id="results">
+      <div class="section-heading">
+        <div class="section-number">03 <span>/</span> Results</div>
+        <h2>Better progress estimates.<br class="desktop-break"> Better decisions.</h2>
+        <p>We evaluate temporal ordering on real robot demonstrations, local state acquisition in LIBERO, and two downstream applications in simulation.</p>
+      </div>
+      <div class="results-grid">
+        <article class="result-card">
+          <div class="result-top"><span class="micro">Open X-Embodiment</span><span class="pill">VOC<sub>0</sub> ↑</span></div>
+          <h3>Chronological ordering</h3><p>45 task–domain groups · 360 query trajectories.</p>
+          <div class="bars" role="list" aria-label="Temporal ordering scores">
+            <div class="bar-row ours" role="listitem"><span>PIVOT (π₀.₅)</span><div class="bar-track"><div style="--value:89.2%"></div></div><strong>0.892</strong></div>
+            <div class="bar-row" role="listitem"><span>Robometer</span><div class="bar-track"><div style="--value:84%"></div></div><strong>0.840</strong></div>
+            <div class="bar-row" role="listitem"><span>TOPReward</span><div class="bar-track"><div style="--value:79.8%"></div></div><strong>0.798</strong></div>
+            <div class="bar-row" role="listitem"><span>PROGRESSOR</span><div class="bar-track"><div style="--value:61.2%"></div></div><strong>0.612</strong></div>
+          </div>
+          <div class="result-foot">The reference provides a useful progress coordinate across executions.</div>
+        </article>
+        <article class="result-card">
+          <div class="result-top"><span class="micro">LIBERO</span><span class="pill">Accuracy ↑</span></div>
+          <h3>Recognizing local gains</h3><p>200 events across 14 manipulation tasks.</p>
+          <div class="bars" role="list" aria-label="Local gain accuracy">
+            <div class="bar-row ours" role="listitem"><span>PIVOT (π₀.₅)</span><div class="bar-track"><div style="--value:87.4%"></div></div><strong>87.4%</strong></div>
+            <div class="bar-row" role="listitem"><span>PIVOT (SigLIP)</span><div class="bar-track"><div style="--value:69.1%"></div></div><strong>69.1%</strong></div>
+            <div class="bar-row" role="listitem"><span>PIVOT (DINOv2)</span><div class="bar-track"><div style="--value:67.1%"></div></div><strong>67.1%</strong></div>
+            <div class="bar-row" role="listitem"><span>Robometer</span><div class="bar-track"><div style="--value:65.6%"></div></div><strong>65.6%</strong></div>
+            <div class="bar-row" role="listitem"><span>TOPReward</span><div class="bar-track"><div style="--value:64.6%"></div></div><strong>64.6%</strong></div>
+          </div>
+          <div class="result-foot">The same estimator benefits from task-aware VLA features.</div>
+        </article>
+        <article class="result-card">
+          <div class="result-top"><span class="micro">LIBERO-PRO</span><span class="pill">Success ↑</span></div>
+          <h3>Action selection</h3><p>400 episodes across 8 position-swap tasks.</p>
+          <div class="bars" role="list" aria-label="LIBERO-PRO success rate">
+            <div class="bar-row ours" role="listitem"><span>PIVOT</span><div class="bar-track"><div style="--value:64.8%"></div></div><strong>64.8%</strong></div>
+            <div class="bar-row" role="listitem"><span>Random</span><div class="bar-track"><div style="--value:49.3%"></div></div><strong>49.3%</strong></div>
+            <div class="bar-row" role="listitem"><span>Base policy</span><div class="bar-track"><div style="--value:49.0%"></div></div><strong>49.0%</strong></div>
+            <div class="bar-row" role="listitem"><span>TOPReward</span><div class="bar-track"><div style="--value:48.3%"></div></div><strong>48.3%</strong></div>
+            <div class="bar-row" role="listitem"><span>Robometer</span><div class="bar-track"><div style="--value:47.3%"></div></div><strong>47.3%</strong></div>
+          </div>
+          <div class="result-foot"><strong>+15.5 pp</strong> over random candidate selection, using the frozen actor and simulator previews.</div>
+        </article>
+        <article class="result-card">
+          <div class="result-top"><span class="micro">LIBERO Long</span><span class="pill">Success ↑</span></div>
+          <h3>Reward-weighted BC</h3><p>Six tasks · three training seeds.</p>
+          <div class="bars" role="list" aria-label="Behavior cloning success rate">
+            <div class="bar-row ours" role="listitem"><span>PIVOT</span><div class="bar-track"><div style="--value:43.1%"></div></div><strong>43.1%</strong></div>
+            <div class="bar-row" role="listitem"><span>Uniform BC</span><div class="bar-track"><div style="--value:24.6%"></div></div><strong>24.6%</strong></div>
+            <div class="bar-row" role="listitem"><span>TOPReward</span><div class="bar-track"><div style="--value:23.9%"></div></div><strong>23.9%</strong></div>
+          </div>
+          <div class="result-foot">Mean ± sample SD: PIVOT 43.1 ± 7.6%, uniform 24.6 ± 3.7%, TOPReward 23.9 ± 1.9%. Policies execute directly without online scoring.</div>
+        </article>
+      </div>
+      <figure class="figure-card local-figure">
+        <img src="assets/local-events.webp" alt="Four environment-labeled local progress event categories: grasp and lift, surface placement, container entry, and stacking." width="1600" height="303" loading="lazy">
+        <figcaption><span class="figure-index">Fig. 03</span><span>Four types of local progress gains from the evaluation: grasp and lift, surface placement, container entry, and stacking.</span></figcaption>
+      </figure>
+    </section>
+
+    <section class="section tinted" id="demos">
+      <div class="shell">
+        <div class="section-heading">
+          <div class="section-number">04 <span>/</span> Demonstrations</div>
+          <h2>See the progress<br class="desktop-break"> behind the motion.</h2>
+          <p>Recorded robot executions with synchronized observations and estimated progress. Play each example to inspect state changes.</p>
+        </div>
+        <div class="demo-heading"><span class="section-kicker">A / Local progress</span><h3>Grasp loss and recovery</h3><p>Two LIBERO rollouts, one recovering and succeeding, the other losing grasp without recovery.</p></div>
+        <div class="video-grid">
+          <article class="video-card"><div class="video-label"><span class="mini-dot red"></span> A · Recovery and success</div><video controls muted playsinline preload="none" poster="assets/grasp-held.jpg" src="assets/grasp-held.mp4" aria-label="Recovery and successful rollout"></video><p>A lost grasp is restored before the task reaches success.</p></article>
+          <article class="video-card"><div class="video-label"><span class="mini-dot teal"></span> B · Loss without recovery</div><video controls muted playsinline preload="none" poster="assets/grasp-lost.jpg" src="assets/grasp-lost.mp4" aria-label="Rollout with grasp loss without recovery"></video><p>The mug slips away and the execution does not recover.</p></article>
+        </div>
+        <div class="demo-heading spaced"><span class="section-kicker">B / Cross-domain examples</span><h3>New appearances, related tasks</h3><p>Two qualitative examples from Open X-Embodiment. The reference location is model-estimated, rather than a ground-truth correspondence.</p></div>
+        <div class="video-grid">
+          <article class="video-card"><div class="video-label">Hydra <span class="arrow">→</span> VIOLA</div><video controls muted playsinline preload="none" poster="assets/cross-coffee.jpg" src="assets/cross-coffee.mp4" aria-label="Cross-domain coffee task"></video><p>Insert a coffee pod and close the lid.</p></article>
+          <article class="video-card"><div class="video-label">Jaco <span class="arrow">→</span> Berkeley</div><video controls muted playsinline preload="none" poster="assets/cross-cup.jpg" src="assets/cross-cup.mp4" aria-label="Cross-domain cup-placement task"></video><p>Move a held cup into a receptacle.</p></article>
+        </div>
+        <div class="demo-heading spaced"><span class="section-kicker">C / Policy learning</span><h3>Progress through partial completion</h3><p>Illustrative success and incomplete training rollouts from each of the six behavior-cloning tasks. The progress traces use the original estimator scales in the paper's appendix.</p></div>
+        <div class="gallery-layout">
+          <div class="gallery-menu" role="group" aria-label="Choose behavior cloning task">
+            <button class="gallery-button active" data-case="00" aria-pressed="true">Place both cans</button>
+            <button class="gallery-button" data-case="02" aria-pressed="false">Stove and moka pot</button>
+            <button class="gallery-button" data-case="04" aria-pressed="false">Two mugs</button>
+            <button class="gallery-button" data-case="05" aria-pressed="false">Book in caddy</button>
+            <button class="gallery-button" data-case="06" aria-pressed="false">Mug and pudding</button>
+            <button class="gallery-button" data-case="09" aria-pressed="false">Mug in microwave</button>
+          </div>
+          <figure class="figure-card gallery-figure"><img id="gallery-image" src="assets/case-00.webp" alt="Progress traces for success and incomplete placement of both cans" width="1600" height="1940" loading="lazy"><figcaption><span class="figure-index">Case study</span><span id="gallery-caption">Place both cans in the basket. The incomplete rollout places the soup can but never places the tomato sauce.</span></figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section shell closing">
+      <div class="section-number">05 <span>/</span> Resources</div>
+      <h2>Try PIVOT.</h2>
+      <p>Run progress estimation from cached VLA features on a real OXE trajectory, or explore the implementation and experiment configurations.</p>
+      <div class="resource-grid">
+        <a class="resource-card" href="https://github.com/Anda-he/PIVOT-CodeBase"><span class="micro">Implementation</span><h3>GitHub repository <span aria-hidden="true">↗</span></h3><p>Core estimator, feature encoders, action selection and behavior cloning.</p></a>
+        <a class="resource-card" href="https://github.com/Anda-he/PIVOT-CodeBase#quick-start"><span class="micro">Quick start</span><h3>Run a CPU demo <span aria-hidden="true">↗</span></h3><p>Use included real-trajectory features; no VLA checkpoint download needed.</p></a>
+      </div>
+      <p class="credits">Data and environments: <a href="https://robotics-transformer-x.github.io/">Open X-Embodiment</a> and <a href="https://github.com/Lifelong-Robot-Learning/LIBERO">LIBERO</a>. The examples are qualitative; the quantitative summaries above use the reported evaluation cohorts.</p>
+    </section>
+  </main>
+  <footer><div class="shell footer-inner"><a href="#top" class="brand">PIVOT<span class="brand-dot">.</span></a><span>ANDA HE · Haojian Huang</span><a href="#top">Back to top ↑</a></div></footer>
+</body>
+</html>

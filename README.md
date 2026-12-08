@@ -1,7 +1,7 @@
-# PIVOT — Project Website
+# PIVOT project website
 
-Project website repository for PIVOT.
+A static research project page for PIVOT, separate from the [codebase](https://github.com/Anda-he/PIVOT-CodeBase). GitHub Pages serves `index.html` from the root of `main`.
 
-Research code: [PIVOT-CodeBase](https://github.com/Anda-he/PIVOT-CodeBase).
+The figures and videos are PIVOT paper/supplement assets. Charts on the page use the reported evaluation values; the examples are qualitative. The paper and project links can be updated once the preprint is public.
 
-The project website is being prepared.
+To preview locally: `python -m http.server 8000`, then open http://localhost:8000.
