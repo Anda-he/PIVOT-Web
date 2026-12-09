@@ -166,7 +166,7 @@ footer{border-top:1px solid var(--line);background:#fff}.footer-inner{display:fl
 @media(max-width:760px){.hero-film{margin-top:22px}.hero-film video{border-radius:8px}.hero-film figcaption{display:block;font-size:11px;padding:6px 0 0}.hero-film figcaption a{display:block;font-size:11px;margin-top:3px}#overview .hero-teaser{margin-bottom:15px}}
 
 /* Project-film cover. Motion previews are authentic camera observations;
-   the actual 54-second film starts only with an explicit click. */
+   the actual project film starts only with an explicit click. */
 .film-stage{position:relative;aspect-ratio:16/9;border-radius:15px;overflow:hidden;background:#142d37;border:1px solid #c6d5d8;isolation:isolate}
 .film-stage video{height:100%;width:100%;border:0;border-radius:0;object-fit:contain}
 .film-stage.cover-active video{visibility:hidden;pointer-events:none}
@@ -269,3 +269,9 @@ footer{border-top:1px solid var(--line);background:#fff}.footer-inner{display:fl
  .chart-awaiting:not(.chart-shown) .result-bar,.chart-awaiting:not(.chart-shown) .result-stem,.local-matrix.chart-awaiting:not(.chart-shown) td::after{transform:none!important}
  .chart-awaiting:not(.chart-shown) .result-trace,.chart-shown .result-trace{stroke-dasharray:none!important;stroke-dashoffset:0!important}
 }
+
+/* The authored film begins on the same photographic cover. */
+.film-cover{transition:opacity .42s cubic-bezier(.2,.7,.2,1),transform .42s cubic-bezier(.2,.7,.2,1)}
+.film-cover-exit{opacity:0;transform:scale(1.012)}
+.film-cover-play.is-loading{cursor:wait}
+.film-cover-play.is-loading .film-play-disc{background:rgba(242,246,244,.23)}

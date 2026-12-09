@@ -80,7 +80,7 @@ if('IntersectionObserver' in window){
   if (!film || !stage || !cover || !play) return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const tiles = [...cover.querySelectorAll('[data-motion-src]')];
-  let animated = false;
+  let animated = false, pending = false;
   function stopCoverMotion() {
     cover.classList.remove('cover-animate');
     tiles.forEach(img => { if (img.dataset.stillSrc) img.src = img.dataset.stillSrc; });
@@ -105,24 +105,42 @@ if('IntersectionObserver' in window){
     setTimeout(() => cover.classList.remove('cover-animate'), 3900);
   }
   showCover();
-  play.addEventListener('click', () => {
-    stopCoverMotion();
-    stage.classList.remove('cover-active');
+  function revealFilm() {
+    if (!pending) return;
+    pending = false;
     cover.classList.add('film-cover-exit');
     cover.setAttribute('inert','');
     cover.setAttribute('aria-hidden','true');
-    setTimeout(() => { if (cover.classList.contains('film-cover-exit')) cover.hidden = true; }, reduced.matches ? 0 : 290);
+    setTimeout(() => { if (cover.classList.contains('film-cover-exit')) cover.hidden = true; }, reduced.matches ? 0 : 460);
+    play.disabled = false;
+    play.classList.remove('is-loading');
+    play.querySelector('strong').textContent = 'Watch film';
     film.removeAttribute('tabindex');
     film.removeAttribute('aria-hidden');
-    if (film.ended) film.currentTime = 0;
     film.focus({preventScroll:true});
-    // Called from a trusted click: no new window, no forced fullscreen.
-    film.play().catch(() => { /* Native controls remain available. */ });
+  }
+  play.addEventListener('click', () => {
+    if (pending) return;
+    stopCoverMotion();
+    pending = true;
+    play.disabled = true;
+    play.classList.add('is-loading');
+    play.querySelector('strong').textContent = 'Loading film';
+    // The first encoded frame matches the static cover. Keep the cover over the
+    // video until an actual frame is ready, then crossfade in the same element.
+    stage.classList.remove('cover-active');
+    if (film.ended) film.currentTime = 0;
+    film.play().then(() => {
+      if ('requestVideoFrameCallback' in film) {
+        film.requestVideoFrameCallback(revealFilm);
+        setTimeout(revealFilm, 450);
+      } else requestAnimationFrame(revealFilm);
+    }).catch(revealFilm);
   });
   film.addEventListener('ended', () => {
     showCover();
     play.querySelector('strong').textContent = 'Replay film';
-    play.setAttribute('aria-label','Replay the PIVOT project film, 54 seconds');
+    play.setAttribute('aria-label','Replay the PIVOT project film, 23 seconds');
     if (document.activeElement === film) play.focus({preventScroll:true});
   });
   if ('IntersectionObserver' in window) {
