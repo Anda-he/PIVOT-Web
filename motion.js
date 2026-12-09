@@ -1,4 +1,4 @@
-/* Motion directs attention to the evidence, without changing the data. */
+/* Deliberate scroll choreography. No scroll hijacking or altered chart data. */
 (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const header = document.querySelector('.site-header');
@@ -29,19 +29,53 @@
   readingPosition();
 
   if (!('IntersectionObserver' in window)) return;
-  const observer = new IntersectionObserver(entries => entries.forEach(entry => {
-    if (!entry.isIntersecting) return;
-    const el = entry.target;
-    if (!reduced.matches) el.classList.add('arrived');
-    observer.unobserve(el);
-  }), {threshold: .12, rootMargin:'0px 0px -36px 0px'});
-  document.querySelectorAll('.hero-visual, .section-heading, .explorer-panel, .matching-panel, .evidence-panel, .method-grid, .equation-card, .demo-heading, .video-card, .gallery-layout').forEach(el => observer.observe(el));
-
-  // In-view accent singles out the primary evidence currently being read.
-  // All cards remain fully legible even when no card has focus.
-  const cards = [...document.querySelectorAll('.evidence-panel')];
+  // Reveal individual reading units as they enter the main reading area.
+  // The short, staggered delay lets the heading lead its visual evidence.
+  const revealTargets = [...document.querySelectorAll([
+    '.hero-results > a','.section-heading > *','.teaser-heading',
+    '.teaser-evidence','.teaser-bottom','.explorer-top','.explorer-body',
+    '.matching-top','.reference-rail','.matching-body','.score-flow',
+    '.method-step','.equation-card','.evidence-header','.global-evidence > div',
+    '.matrix-scroll','.mobile-local','.action-plots > div','.bc-evidence > div',
+    '.evidence-note','.demo-heading','.video-card','.gallery-layout',
+    '.closing > h2','.resource-card'
+  ].join(','))];
+  const chartTargets = [...document.querySelectorAll(
+    '#global-chart,#depth-chart,#action-libero,#action-pro,#bc-seeds,#bc-task-chart,#mobile-local-chart,#local-matrix'
+  )];
+  const revealObserver = new IntersectionObserver(entries => entries.forEach(entry => {
+    if (!entry.isIntersecting && entry.boundingClientRect.bottom > 0) return;
+    entry.target.classList.add('revealed');
+    revealObserver.unobserve(entry.target);
+  }), {threshold:0,rootMargin:'0px 0px -9% 0px'});
+  const chartObserver = new IntersectionObserver(entries => entries.forEach(entry => {
+    if (!entry.isIntersecting && entry.boundingClientRect.bottom > 0) return;
+    if (!entry.target.getClientRects().length) return;
+    entry.target.classList.add('chart-shown');
+    chartObserver.unobserve(entry.target);
+  }), {threshold:0,rootMargin:'0px 0px -12% 0px'});
+  if (!reduced.matches) {
+    revealTargets.forEach(el => {
+      const siblings=Array.from(el.parentElement.children).filter(e=>revealTargets.includes(e));
+      const order=Math.max(0,siblings.indexOf(el));
+      el.style.setProperty('--reveal-delay',Math.min(260,75+order*60)+'ms');
+      if (el.getBoundingClientRect().top < innerHeight*.35) return;
+      el.classList.add('scroll-reveal');
+      revealObserver.observe(el);
+    });
+    chartTargets.forEach(el=>{el.classList.add('chart-awaiting');chartObserver.observe(el)});
+  }
+  // Keyboard navigation or reduced-motion preferences must never leave content hidden.
+  document.addEventListener('focusin',e=>{
+    e.target.closest('.scroll-reveal')?.classList.add('revealed');
+  });
+  reduced.addEventListener('change',e=>{
+    if(!e.matches)return;
+    revealTargets.forEach(el=>el.classList.add('revealed'));
+    chartTargets.forEach(el=>el.classList.add('chart-shown'));
+  });
   const focusObserver = new IntersectionObserver(entries => {
     entries.forEach(entry => entry.target.classList.toggle('in-focus',entry.isIntersecting));
   }, {rootMargin:'-20% 0px -40% 0px', threshold:0});
-  cards.forEach(el => focusObserver.observe(el));
+  document.querySelectorAll('.evidence-panel').forEach(el => focusObserver.observe(el));
 })();

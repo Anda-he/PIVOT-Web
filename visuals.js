@@ -276,8 +276,8 @@ function drawDepth(){
   const models=[['pi05','π₀.₅',C.red,[6,13,18]],['pi0','π₀',C.teal,[6,13,18]],['openvla','OpenVLA',C.blue,[6,15,32]]];
   for(const [key,label,color,layers] of models){
     const vals=d[key];
-    s+='<polyline points="'+vals.map((v,i)=>x(i)+','+y(v)).join(' ')+'" fill="none" stroke="'+color+'" stroke-width="2.4" stroke-linejoin="round"/>';
-    vals.forEach((v,i)=>{s+='<g><title>'+label+' layer '+layers[i]+': '+f3(v)+'</title>'+circle(x(i),y(v),4.5,color,'stroke="white" stroke-width="1.2"')+'</g>';});
+    s+='<polyline class="result-trace" pathLength="1" points="'+vals.map((v,i)=>x(i)+','+y(v)).join(' ')+'" fill="none" stroke="'+color+'" stroke-width="2.4" stroke-linejoin="round"/>';
+    vals.forEach((v,i)=>{s+='<g class="result-dot" style="--mark-delay:'+(i*110)+'ms"><title>'+label+' layer '+layers[i]+': '+f3(v)+'</title>'+circle(x(i),y(v),4.5,color,'stroke="white" stroke-width="1.2"')+'</g>';});
   }
   const legend=[['π₀.₅',C.red],['π₀',C.teal],['OpenVLA',C.blue]];
   legend.forEach(([label,col],i)=>{const xx=m.l+i*(pw/3);s+=line(xx,14,xx+15,14,col,'stroke-width="2.6"');s+=txt(xx+19,18,label,'class="axis-label" font-weight="700"')});
@@ -290,7 +290,7 @@ function globalChart(){
   const rows=depthMetric==='voc'?[['PIVOT (π₀.₅)',.892],['Robometer',.840],['TOPReward',.798],['PROGRESSOR',.612]]:[['PIVOT (π₀.₅)',.808],['Robometer',.720],['TOPReward',.656],['PROGRESSOR',.485]],rh=39;let s='';
   $('#global-metric-label').textContent='Progress estimation · '+(depthMetric==='voc'?'VOC₀':'Kendall τb');
   rows.forEach(([name,v],i)=>{const yy=m.t+i*rh,col=i===0?C.red:C.gray;s+=txt(m.l-8,yy+4,name,'text-anchor="end" class="chart-label"'+(i===0?' font-weight="700"':''));
-    s+=rect(m.l,yy-5,pw,10,'#e9eeee','rx="2"');s+=rect(m.l,yy-5,v*pw,10,col,'rx="2"');s+=txt(w-m.r+8,yy+4,f3(v),'class="chart-label" font-weight="700" fill="'+col+'"');
+    s+=rect(m.l,yy-5,pw,10,'#e9eeee','rx="2"');s+=rect(m.l,yy-5,v*pw,10,col,'rx="2" class="result-bar" style="--mark-delay:'+(i*85)+'ms"');s+=txt(w-m.r+8,yy+4,f3(v),'class="chart-label result-number" font-weight="700" fill="'+col+'" data-row="'+i+'"');
   });
   [0,.5,1].forEach(v=>s+=txt(m.l+pw*v,h-10,v,'text-anchor="middle" class="axis-label"'));
   draw(el,w,h,s,'Temporal ordering '+(depthMetric==='voc'?'VOC0':'Kendall tau b')+' values for PIVOT, Robometer, TOPReward and PROGRESSOR; bars start at zero.');
@@ -317,7 +317,7 @@ function dotPlot(id,rows){
   [0,25,50,75,100].forEach(v=>{s+=line(x(v),m.t-8,x(v),h-m.b);s+=txt(x(v),h-10,v+'%','text-anchor="middle" class="axis-label"');});
   rows.forEach(([name,v],i)=>{const yy=m.t+i*rh,col=i===0?C.red:C.gray;
     s+=txt(m.l-8,yy+4,name,'text-anchor="end" class="chart-label"'+(i===0?' font-weight="700"':''));
-    s+=line(m.l,yy,x(v),yy,'#dce5e6','stroke-width="2"');s+=circle(x(v),yy,i===0?6:4.8,col,'stroke="white" stroke-width="1"');s+=txt(x(v)+9,yy+4,f1(v)+'%','class="chart-label" font-weight="700" fill="'+col+'"');
+    s+=line(m.l,yy,x(v),yy,'#dce5e6','stroke-width="2" class="result-stem" style="--mark-delay:'+(i*70)+'ms"');s+=circle(x(v),yy,i===0?6:4.8,col,'stroke="white" stroke-width="1" class="result-dot" style="--mark-delay:'+(i*70)+'ms"');s+=txt(x(v)+9,yy+4,f1(v)+'%','class="chart-label result-number" font-weight="700" fill="'+col+'" data-row="'+i+'"');
   });
   draw(el,w,h,s,'Success rate by action selector; common zero to one hundred percent scale.');
 }
@@ -326,12 +326,12 @@ function bcSeeds(){
   const values=[['PIVOT',[136/3,148/3,104/3],43.1,7.6],['Uniform',[84/3,62/3,75/3],24.6,3.7],['TOPReward',[70/3,78/3,67/3],23.9,1.9]];let s='';
   [0,15,30,45,60].forEach(v=>{s+=line(x(v),m.t-12,x(v),h-m.b);s+=txt(x(v),h-m.b+16,v+'%','text-anchor="middle" class="axis-label"');});
   values.forEach(([name,samples,mean,sd],i)=>{
-    const yy=m.t+23+i*59,col=i===0?C.red:C.teal;
+    const yy=m.t+23+i*59,col=i===0?C.red:C.teal;s+='<g class="result-row" style="--mark-delay:'+(i*100)+'ms">';
     s+=txt(m.l-8,yy+4,name,'text-anchor="end" class="chart-label" font-weight="700"');
     s+=line(x(mean-sd),yy,x(mean+sd),yy,col,'stroke-width="2.3"');s+=line(x(mean-sd),yy-5,x(mean-sd),yy+5,col);s+=line(x(mean+sd),yy-5,x(mean+sd),yy+5,col);
     samples.forEach((v,j)=>{s+='<g><title>Training seed '+[7,2026,2027][j]+': '+f1(v)+'%</title>'+circle(x(v),yy-13+(j%2)*4,4.3,col,'opacity=".8"')+'</g>';});
     s+='<path d="M'+x(mean)+' '+(yy-6)+' L'+(x(mean)+6)+' '+yy+' L'+x(mean)+' '+(yy+6)+' L'+(x(mean)-6)+' '+yy+'Z" fill="'+col+'" stroke="white" stroke-width="1"/>';
-    s+=txt(x(mean),yy+19,f1(mean)+' ± '+f1(sd),'text-anchor="middle" class="axis-label" fill="'+col+'" font-weight="700"');
+    s+=txt(x(mean),yy+19,f1(mean)+' ± '+f1(sd),'text-anchor="middle" class="axis-label" fill="'+col+'" font-weight="700"');s+='</g>';
   });
   s+=txt(m.l,h-6,'Success rate across 300 episodes / seed','class="axis-label"');
   draw(el,w,h,s,'Individual training seed success, mean and sample standard deviation across three seeds.');
@@ -340,10 +340,10 @@ function bcTasks(){
   const el=$('#bc-task-chart'),w=svgWidth(el),h=268,m={l:112,r:16,t:20,b:33},pw=w-m.l-m.r,x=v=>m.l+v/100*pw;
   const rows=[['Soup + sauce',18.7,11.3,39.3],['Stove + moka pot',23.3,24.7,45.3],['Two mugs',34.7,34.0,31.3],['Book + caddy',30.0,33.3,82.7],['Mug + pudding',23.3,26.0,28.0],['Mug + microwave',17.3,14.0,32.0]];
   let s='';[0,25,50,75,100].forEach(v=>{s+=line(x(v),m.t,x(v),h-m.b);s+=txt(x(v),h-m.b+15,v+'%','text-anchor="middle" class="axis-label"');});
-  rows.forEach(([name,u,t,p],i)=>{const yy=m.t+17+i*33;s+=txt(m.l-8,yy+4,name,'text-anchor="end" class="axis-label"');s+=line(x(Math.min(u,t,p)),yy,x(Math.max(u,t,p)),yy,'#bfcdd0','stroke-width="1.8"');
+  rows.forEach(([name,u,t,p],i)=>{const yy=m.t+17+i*33;s+='<g class="result-row" style="--mark-delay:'+(i*75)+'ms">';s+=txt(m.l-8,yy+4,name,'text-anchor="end" class="axis-label"');s+=line(x(Math.min(u,t,p)),yy,x(Math.max(u,t,p)),yy,'#bfcdd0','stroke-width="1.8"');
     s+='<g><title>Uniform BC '+f1(u)+'%</title>'+circle(x(u),yy-4,4,C.blue)+'</g>';
     s+='<g><title>TOPReward '+f1(t)+'%</title>'+rect(x(t)-3.6,yy+2,7.2,7.2,C.gray,'rx="1"')+'</g>';
-    s+='<g><title>PIVOT '+f1(p)+'%</title>'+circle(x(p),yy,5.2,C.red,'stroke="white" stroke-width="1"')+'</g>';
+    s+='<g><title>PIVOT '+f1(p)+'%</title>'+circle(x(p),yy,5.2,C.red,'stroke="white" stroke-width="1"')+'</g>';s+='</g>';
   });
   s+=txt(m.l,h-4,'● PIVOT','class="axis-label" fill="'+C.red+'" font-weight="700"');
   s+=txt(m.l+64,h-4,'● Uniform','class="axis-label" fill="'+C.blue+'"');
@@ -358,7 +358,7 @@ function mobileLocal(){
   const w=svgWidth(el),h=243,m={l:112,r:37,t:17,b:26},pw=w-m.l-m.r,x=v=>m.l+v/100*pw;let s='';
   [0,50,100].forEach(v=>{s+=line(x(v),m.t-8,x(v),h-m.b);s+=txt(x(v),h-9,v+'%','text-anchor="middle" class="axis-label"')});
   localRows.forEach(([name,vals,ours],i)=>{const yy=m.t+i*32,v=vals[localEvent],col=ours?C.red:C.gray;const text=name.includes('other-task')?'Other-task ref.':name;
-    s+=txt(m.l-6,yy+4,text,'text-anchor="end" class="chart-label"');s+=line(m.l,yy,x(v),yy,'#dce5e6','stroke-width="2"');s+=circle(x(v),yy,ours?5.7:4.5,col);s+=txt(x(v)+7,yy+4,f1(v),'class="chart-label" font-weight="700" fill="'+col+'"');});
+    s+=txt(m.l-6,yy+4,text,'text-anchor="end" class="chart-label"');s+=line(m.l,yy,x(v),yy,'#dce5e6','stroke-width="2" class="result-stem" style="--mark-delay:'+(i*60)+'ms"');s+=circle(x(v),yy,ours?5.7:4.5,col,'class="result-dot" style="--mark-delay:'+(i*60)+'ms"');s+=txt(x(v)+7,yy+4,f1(v),'class="chart-label" font-weight="700" fill="'+col+'"');});
   draw(el,w,h,s,label+' accuracy by scorer');
 }
 $$('[data-event]').forEach(b=>b.addEventListener('click',()=>{localEvent=Number(b.dataset.event);active(b,'[data-event]');mobileLocal()}));
