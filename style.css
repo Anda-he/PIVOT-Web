@@ -275,3 +275,13 @@ footer{border-top:1px solid var(--line);background:#fff}.footer-inner{display:fl
 .film-cover-exit{opacity:0;transform:scale(1.012)}
 .film-cover-play.is-loading{cursor:wait}
 .film-cover-play.is-loading .film-play-disc{background:rgba(242,246,244,.23)}
+
+/* The centre of the cover is the same physical filmstrip used in the intro. */
+.film-mosaic-row.reel-row{position:relative;display:block;overflow:hidden;background:#0d212a;padding:19px 0}
+.film-reel-track{height:100%;display:flex;gap:6px;align-items:stretch;overflow:visible}
+.film-reel-tile{flex:0 0 calc((100% - 18px)/4);height:100%;overflow:hidden;border:1px solid #6d8489;border-radius:3px}
+.film-reel-tile img{display:block;width:100%;height:100%;object-fit:cover;filter:saturate(.87) brightness(.9)}
+.reel-row::before,.reel-row::after{content:"";position:absolute;left:0;right:0;height:8px;z-index:1;background:repeating-linear-gradient(90deg,#72888d 0 25px,transparent 25px 46px);opacity:.8;border-radius:2px;pointer-events:none}
+.reel-row::before{top:5px}.reel-row::after{bottom:5px}
+.cover-animate .film-mosaic-row.reel-row{animation:none}
+@media(max-width:760px){.film-mosaic-row.reel-row{padding:7px 0}.film-reel-track{gap:3px}.film-reel-tile{flex-basis:calc((100% - 9px)/4);border-width:.5px}.reel-row::before,.reel-row::after{height:3px;background:repeating-linear-gradient(90deg,#72888d 0 7px,transparent 7px 14px)}.reel-row::before{top:2px}.reel-row::after{bottom:2px}}
