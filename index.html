@@ -10,9 +10,9 @@
   <meta property="og:description" content="One successful demonstration. Frozen VLAs. Fine-grained progress feedback.">
   <meta property="og:image" content="assets/overview.webp">
   <title>PIVOT — Reference-Calibrated Progress</title>
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=8">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <script src="script.js?v=6" defer></script>
+  <script src="script.js?v=8" defer></script>
   <script src="visuals.js?v=6" defer></script>
   <script src="motion.js?v=6" defer></script>
 </head>
@@ -45,9 +45,29 @@
         <p class="lead">Fine-grained robot progress from <strong>one successful demonstration</strong> and a frozen vision–language–action model.</p>
       </div>
       <figure class="hero-film" id="film">
-        <video id="overview-film" controls muted playsinline loop preload="metadata" poster="assets/pivot-film-poster.jpg?v=7" aria-label="PIVOT overview film: measured progress bars on real robot and LIBERO recordings">
-          <source src="assets/pivot-overview.mp4?v=7" type="video/mp4">
-        </video>
+        <div class="film-stage" id="film-stage">
+          <video id="overview-film" controls muted playsinline preload="none" poster="assets/pivot-film-poster.jpg?v=7" aria-label="PIVOT overview film: measured progress bars on real robot and LIBERO recordings">
+            <source src="assets/pivot-overview.mp4?v=7" type="video/mp4">
+          </video>
+          <div class="film-cover" id="film-cover" hidden>
+            <div class="film-mosaic" aria-hidden="true">
+              <div class="film-mosaic-row"><div class="film-tile"><img alt="" src="assets/film-cover/toy.webp" decoding="async"></div><div class="film-tile"><img alt="" src="assets/film-cover/cup.webp" decoding="async"></div><div class="film-tile"><img alt="" src="assets/film-cover/plates.webp" data-motion-src="assets/film-cover/plates-motion.webp" decoding="async"></div><div class="film-tile"><img alt="" src="assets/film-cover/apple.webp" decoding="async"></div></div>
+              <div class="film-mosaic-row"><div class="film-tile"><img alt="" src="assets/film-cover/cloth.webp" data-motion-src="assets/film-cover/cloth-motion.webp" decoding="async"></div><div class="film-tile"><img alt="" src="assets/film-cover/coffee.webp" decoding="async"></div><div class="film-tile"><img alt="" src="assets/film-cover/oven.webp" data-motion-src="assets/film-cover/oven-motion.webp" decoding="async"></div><div class="film-tile"><img alt="" src="assets/film-cover/block.webp" decoding="async"></div></div>
+              <div class="film-mosaic-row"><div class="film-tile"><img alt="" src="assets/film-cover/milk.webp" decoding="async"></div><div class="film-tile"><img alt="" src="assets/film-cover/hydra.webp" decoding="async"></div><div class="film-tile"><img alt="" src="assets/film-cover/sim.webp" decoding="async"></div><div class="film-tile"><img alt="" src="assets/film-cover/toy2.webp" data-motion-src="assets/film-cover/toy2-motion.webp" decoding="async"></div></div>
+            </div>
+            <div class="film-cover-shade" aria-hidden="true"></div>
+            <div class="film-cover-kicker"><span class="film-cover-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>PIVOT <span class="cover-divider">/</span> Project film</span></div>
+            <div class="film-cover-copy">
+              <p class="film-cover-title">Progress,<br><em>beyond time.</em></p>
+              <p class="film-cover-subtitle">One successful demonstration.<br class="cover-mobile-break"> Frozen VLA representations.</p>
+            </div>
+            <button type="button" class="film-cover-play" id="film-cover-play" aria-label="Play the PIVOT project film, 54 seconds" aria-controls="overview-film">
+              <span class="film-play-disc"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 6.5 26 16 11 25.5Z" fill="currentColor"/></svg></span>
+              <span class="film-play-label"><strong>Watch film</strong><small>0:54</small></span>
+            </button>
+            <div class="film-cover-footer"><span>Recorded robot observations</span><span>Open X-Embodiment <i></i> LIBERO</span></div>
+          </div>
+        </div>
         <figcaption><span><strong>Project overview</strong> · Real robot observations and measured PIVOT progress.</span><a href="#overview" class="text-link">Explore the recorded traces <span aria-hidden="true">↓</span></a></figcaption>
       </figure>
       <div class="hero-results" aria-label="Main results">

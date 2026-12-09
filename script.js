@@ -71,26 +71,69 @@ if('IntersectionObserver' in window){
   document.querySelectorAll('.video-grid').forEach(el=>observer.observe(el));
 }
 
-// The front-page film is silent, visible-only autoplay. Respect a viewer's
-// explicit pause as well as their system's reduced-motion setting.
+// The project film is revealed and played in its original inline container.
 (() => {
-  const film=document.querySelector('#overview-film');
-  if(!film || !('IntersectionObserver' in window)) return;
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  let visible=false,automaticPause=false,manualPause=false;
-  film.addEventListener('pause',()=>{
-    if(automaticPause){automaticPause=false;return;}
-    if(visible && !film.ended)manualPause=true;
+  const film = document.querySelector('#overview-film');
+  const stage = document.querySelector('#film-stage');
+  const cover = document.querySelector('#film-cover');
+  const play = document.querySelector('#film-cover-play');
+  if (!film || !stage || !cover || !play) return;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const tiles = [...cover.querySelectorAll('[data-motion-src]')];
+  let animated = false;
+  function stopCoverMotion() {
+    cover.classList.remove('cover-animate');
+    tiles.forEach(img => { if (img.dataset.stillSrc) img.src = img.dataset.stillSrc; });
+  }
+  function showCover() {
+    cover.classList.remove('film-cover-exit');
+    cover.removeAttribute('inert');
+    cover.removeAttribute('aria-hidden');
+    cover.hidden = false;
+    stage.classList.add('cover-active');
+    film.setAttribute('tabindex', '-1');
+    film.setAttribute('aria-hidden', 'true');
+  }
+  function animateCover() {
+    if (animated || reduced.matches || cover.hidden || document.hidden) return;
+    animated = true;
+    cover.classList.add('cover-animate');
+    tiles.forEach(img => {
+      img.dataset.stillSrc = img.getAttribute('src');
+      img.src = img.dataset.motionSrc;
+    });
+    setTimeout(() => cover.classList.remove('cover-animate'), 3900);
+  }
+  showCover();
+  play.addEventListener('click', () => {
+    stopCoverMotion();
+    stage.classList.remove('cover-active');
+    cover.classList.add('film-cover-exit');
+    cover.setAttribute('inert','');
+    cover.setAttribute('aria-hidden','true');
+    setTimeout(() => { if (cover.classList.contains('film-cover-exit')) cover.hidden = true; }, reduced.matches ? 0 : 290);
+    film.removeAttribute('tabindex');
+    film.removeAttribute('aria-hidden');
+    if (film.ended) film.currentTime = 0;
+    film.focus({preventScroll:true});
+    // Called from a trusted click: no new window, no forced fullscreen.
+    film.play().catch(() => { /* Native controls remain available. */ });
   });
-  film.addEventListener('play',()=>{manualPause=false;});
-  const observer=new IntersectionObserver(([entry])=>{
-    visible=entry.intersectionRatio>=0.3;
-    if(visible && !manualPause && !reduced.matches && film.paused && !document.hidden){
-      film.play().catch(()=>{});
-    }else if(!visible && !film.paused){
-      automaticPause=true;film.pause();
-    }
-  },{threshold:[0,.3]});
-  observer.observe(film);
-  reduced.addEventListener('change',e=>{if(e.matches && !film.paused){automaticPause=true;film.pause();}});
+  film.addEventListener('ended', () => {
+    showCover();
+    play.querySelector('strong').textContent = 'Replay film';
+    play.setAttribute('aria-label','Replay the PIVOT project film, 54 seconds');
+    if (document.activeElement === film) play.focus({preventScroll:true});
+  });
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.intersectionRatio >= .12) animateCover();
+      if (!entry.isIntersecting) {
+        stopCoverMotion();
+        if (!film.paused) film.pause();
+      }
+    }, {threshold:[0,.12]});
+    observer.observe(stage);
+  } else animateCover();
+  reduced.addEventListener('change', e => { if (e.matches) stopCoverMotion(); });
 })();
