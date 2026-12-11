@@ -41,7 +41,7 @@
     '.closing > h2','.resource-card'
   ].join(','))];
   const chartTargets = [...document.querySelectorAll(
-    '#global-chart,#kendall-chart,#depth-chart,#action-libero,#action-pro,#bc-seeds,#bc-task-chart,#local-matrix'
+    '#global-chart,#kendall-chart,#depth-chart,#action-pro,#bc-seeds,#bc-task-chart,#local-matrix'
   )];
   const revealObserver = new IntersectionObserver(entries => entries.forEach(entry => {
     if (!entry.isIntersecting && entry.boundingClientRect.bottom > 0) return;

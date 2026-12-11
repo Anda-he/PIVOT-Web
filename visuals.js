@@ -195,9 +195,69 @@ fetch('assets/timeline.json').then(r=>{if(!r.ok)throw Error('Trace unavailable')
   buildEventButtons();updateTrace();
 }).catch(()=>{$('#trace-chart').textContent='The interactive trace could not be loaded. The full videos remain available below.'});
 
-let matchData,matchIndex=14,matchProfile='weights';
+const defaultMatchIndex=14;
+let matchData,matchIndex=defaultMatchIndex,matchProfile='weights';
+const matchVideo=$('#match-preview');
+let previewActive=false, previewDone=false, previewTick=0;
+function endMatchPreview(restore){
+  if(!previewActive)return;
+  previewActive=false;
+  cancelAnimationFrame(previewTick);
+  matchVideo.pause();
+  $('#match-query').classList.remove('previewing');
+  matchPlaying=false;
+  playbackState('match-play',false);
+  if(restore){
+    const chart=$('#match-chart');
+    chart.classList.add('settling');
+    matchIndex=defaultMatchIndex;
+    updateMatch();
+    setTimeout(()=>chart.classList.remove('settling'),360);
+  }
+}
+function installMatchPreview(){
+  const section=$('#method'),slider=$('#match-slider');
+  let watch;
+  function takeControl(){
+    $('#match-chart').classList.remove('settling');
+    previewDone=true;
+    watch?.disconnect();
+    endMatchPreview(false);
+  }
+  slider.addEventListener('pointerdown',takeControl);
+  slider.addEventListener('keydown',takeControl);
+  slider.addEventListener('input',takeControl,{capture:true});
+  if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  function tick(){
+    if(!previewActive)return;
+    const frame=Math.floor(matchVideo.currentTime*15+.001);
+    const i=Math.max(0,matchData.queryFrames.findLastIndex(f=>f<=frame));
+    if(i!==matchIndex){matchIndex=i;updateMatch();}
+    previewTick=requestAnimationFrame(tick);
+  }
+  watch=new IntersectionObserver(entries=>{
+    if(!entries.some(entry=>entry.isIntersecting)||previewDone||document.hidden)return;
+    watch.disconnect();
+    previewDone=true;
+    previewActive=true;
+    matchPlaying=true;
+    matchIndex=0;
+    updateMatch();
+    playbackState('match-play',true);
+    matchVideo.currentTime=0;
+    matchVideo.play().then(()=>{
+      if(!previewActive)return;
+      $('#match-query').classList.add('previewing');
+      tick();
+    }).catch(()=>endMatchPreview(true));
+  },{threshold:.12});
+  watch.observe(section.querySelector('#match-chart'));
+  matchVideo.addEventListener('ended',()=>endMatchPreview(true));
+  matchVideo.addEventListener('pause',()=>{if(previewActive)endMatchPreview(true);});
+}
+
 let matchTimer=null,matchPlaying=false;
-function pauseMatch(){clearTimeout(matchTimer);matchTimer=null;matchPlaying=false;playbackState('match-play',false)}
+function pauseMatch(){endMatchPreview(true);clearTimeout(matchTimer);matchTimer=null;matchPlaying=false;playbackState('match-play',false)}
 function playMatch(){
   if(!matchData)return;
   pauseTeaser();pauseTrace();pauseMatch();
@@ -216,17 +276,26 @@ function matchingChart(){
   const d=matchData,el=$('#match-chart'),w=svgWidth(el),h=222,m={l:39,r:15,t:30,b:35},pw=w-m.l-m.r,ph=h-m.t-m.b;
   const raw=d.rawMatches[matchIndex];const sum=raw.reduce((a,b)=>a+b,0);const values=matchProfile==='weights'?raw.map(v=>v/sum):raw;
   const max=matchProfile==='weights'?1:Math.ceil(d.maxMatch*20)/20,x=p=>m.l+p*pw,y=v=>m.t+(1-v/max)*ph;
-  let s='';
-  [0,max/2,max].forEach(v=>{s+=line(m.l,y(v),w-m.r,y(v));s+=txt(m.l-5,y(v)+4,v.toFixed(3).replace(/0+$/,'').replace(/\.$/,''),'text-anchor="end" class="axis-label"')});
-  [0,.25,.5,.75,1].forEach(v=>s+=txt(x(v),h-18,v.toFixed(v===0||v===1?0:2),'class="axis-label" text-anchor="middle"'));
-  s+=txt((m.l+w-m.r)/2,h-3,'Reference phase','class="axis-label" text-anchor="middle"');
-  const ww=Math.max(2,pw/31),best=d.bestMatch[matchIndex];
-  values.forEach((v,i)=>{
-    s+=rect(x(d.phases[i])-ww/2,y(v),ww,h-m.b-y(v),i===best?C.teal:'#9eb8bb','rx="2"');
+  const layoutKey=[w,max].join('/');
+  const ww=Math.max(2,pw/31);
+  if(el.dataset.layout!==layoutKey){
+    let axes='';
+    [0,max/2,max].forEach(v=>{axes+=line(m.l,y(v),w-m.r,y(v))+txt(m.l-5,y(v)+4,v.toFixed(3).replace(/0+$/,'').replace(/\.$/,''),'text-anchor="end" class="axis-label"');});
+    [0,.25,.5,.75,1].forEach(v=>{axes+=txt(x(v),h-18,v.toFixed(v===0||v===1?0:2),'class="axis-label" text-anchor="middle"');});
+    axes+=txt((m.l+w-m.r)/2,h-3,'Reference phase','class="axis-label" text-anchor="middle"');
+    for(const phase of d.phases)axes+=rect(x(phase)-ww/2,m.t,ww,ph,C.teal,'class="match-weight" rx="2"');
+    axes+='<g class="phase-guide">'+line(0,m.t-6,0,h-m.b,C.red,'stroke-width="2" stroke-dasharray="5 3"')+txt(0,m.t-10,'','class="axis-label" fill="'+C.red+'" text-anchor="middle" font-weight="700"')+'</g>';
+    draw(el,w,h,axes,'Normalized match weights across all 24 reference anchors and estimated phase.');
+    el.dataset.layout=layoutKey;
+  }
+  el.classList.toggle('sweeping',previewActive||matchPlaying);
+  el.querySelectorAll('.match-weight').forEach((bar,i)=>{
+    bar.style.transform='scaleY('+values[i]/max+')';
+    bar.style.fill=i===d.bestMatch[matchIndex]?C.teal:'#9eb8bb';
   });
-  const phase=d.phase[matchIndex];s+=line(x(phase),m.t-6,x(phase),h-m.b,C.red,'stroke-width="2" stroke-dasharray="5 3"');
-  s+=txt(x(phase),m.t-10,'P = '+f3(phase),'class="axis-label" fill="'+C.red+'" text-anchor="middle" font-weight="700"');
-  draw(el,w,h,s,(matchProfile==='weights'?'Normalized phase weights (sum to one)':'Raw Gaussian matches on a fixed scale')+' against all 24 reference anchors; dashed red line denotes weighted phase.');
+  const phase=d.phase[matchIndex],guide=el.querySelector('.phase-guide');
+  guide.style.transform='translateX('+x(phase)+'px)';
+  guide.querySelector('text').textContent='P = '+f3(phase);
   $('#profile-legend-text').textContent=matchProfile==='weights'?'Share of match weight (sums to 1)':'Raw Gaussian matches (fixed scale)';
 }
 function updateMatch(){
@@ -254,7 +323,12 @@ fetch('assets/matching.json').then(r=>{if(!r.ok)throw Error();return r.json()}).
   });
   $('#match-slider').addEventListener('input',e=>{pauseMatch();matchIndex=Number(e.target.value);updateMatch()});
   $('#match-play').disabled=false;
-  $('#match-play').addEventListener('click',()=>matchPlaying?pauseMatch():playMatch());
+  $('#match-play').addEventListener('click',()=>{
+    previewDone=true;
+    if(previewActive){endMatchPreview(false);return;}
+    if(matchPlaying)pauseMatch();else playMatch();
+  });
+  installMatchPreview();
   $$('[data-match-profile]').forEach(b=>b.addEventListener('click',()=>{matchProfile=b.dataset.matchProfile;active(b,'[data-match-profile]');matchingChart()}));updateMatch();
 }).catch(()=>{$('#match-chart').textContent='Reference example could not be loaded.'});
 
@@ -309,7 +383,7 @@ for(const [name,vals,ours] of localRows){
     td.style.backgroundColor=ours?'rgba(200,55,45,'+(.045+v*.0017)+')':'rgba(49,79,80,'+(.025+v*.0015)+')';tr.append(td)});
   tbody.append(tr);
 }
-const actionData={libero:[['PIVOT',74.3],['Random',71.3],['Base policy',71.2],['TOPReward',69.9],['Robometer',72.3]],pro:[['PIVOT',64.8],['Random',49.3],['Base policy',49.0],['TOPReward',48.3],['Robometer',47.3]]};
+const actionData={pro:[['PIVOT',64.8],['Random',49.3],['Base policy',49.0],['TOPReward',48.3],['Robometer',47.3]]};
 function dotPlot(id,rows){
   const el=$(id),w=svgWidth(el),h=218,m={l:90,r:34,t:18,b:27},pw=w-m.l-m.r,x=v=>m.l+v/100*pw,rh=33;let s='';
   [0,25,50,75,100].forEach(v=>{s+=line(x(v),m.t-8,x(v),h-m.b);s+=txt(x(v),h-10,v+'%','text-anchor="middle" class="axis-label"');});
@@ -320,41 +394,55 @@ function dotPlot(id,rows){
   draw(el,w,h,s,'Success rate by action selector; common zero to one hundred percent scale.');
 }
 function bcSeeds(){
-  const el=$('#bc-seeds'),w=svgWidth(el),h=253,m={l:103,r:22,t:22,b:52},pw=w-m.l-m.r,x=v=>m.l+v/60*pw;
-  const values=[['PIVOT',[136/3,148/3,104/3],43.1,7.6],['Uniform',[84/3,62/3,75/3],24.6,3.7],['TOPReward',[70/3,78/3,67/3],23.9,1.9]];let s='';
-  [0,15,30,45,60].forEach(v=>{s+=line(x(v),m.t-12,x(v),h-m.b);s+=txt(x(v),h-m.b+16,v+'%','text-anchor="middle" class="axis-label"');});
-  values.forEach(([name,samples,mean,sd],i)=>{
-    const yy=m.t+23+i*59,col=i===0?C.red:C.teal;s+='<g class="result-row" style="--mark-delay:'+(i*100)+'ms">';
-    s+=txt(m.l-8,yy+4,name,'text-anchor="end" class="chart-label" font-weight="700"');
-    s+=line(x(mean-sd),yy,x(mean+sd),yy,col,'stroke-width="2.3"');s+=line(x(mean-sd),yy-5,x(mean-sd),yy+5,col);s+=line(x(mean+sd),yy-5,x(mean+sd),yy+5,col);
-    samples.forEach((v,j)=>{s+='<g><title>Training seed '+[7,2026,2027][j]+': '+f1(v)+'%</title>'+circle(x(v),yy-13+(j%2)*4,4.3,col,'opacity=".8"')+'</g>';});
-    s+='<path d="M'+x(mean)+' '+(yy-6)+' L'+(x(mean)+6)+' '+yy+' L'+x(mean)+' '+(yy+6)+' L'+(x(mean)-6)+' '+yy+'Z" fill="'+col+'" stroke="white" stroke-width="1"/>';
-    s+=txt(x(mean),yy+19,f1(mean)+' ± '+f1(sd),'text-anchor="middle" class="axis-label" fill="'+col+'" font-weight="700"');s+='</g>';
+  const el=$('#bc-seeds'), w=svgWidth(el), height=264;
+  const left=41, right=w-12, bottom=218, top=26;
+  const y=value=>bottom-value/60*(bottom-top);
+  const rows=[['Uniform',24.6,3.7,C.blue],['TOPReward',23.9,1.9,C.gray],['PIVOT',43.1,7.6,C.red]];
+  let chart='';
+  for(const value of [0,15,30,45,60]){
+    chart+=line(left,y(value),right,y(value));
+    chart+=txt(left-5,y(value)+4,value+'%','class="axis-label" text-anchor="end"');
+  }
+  const slot=(right-left)/rows.length, width=Math.min(70,slot*.54);
+  rows.forEach(([name,mean,sd,color],i)=>{
+    const x=left+slot*(i+.5), delay=i*105;
+    chart+=rect(x-width/2,y(mean),width,bottom-y(mean),color,'rx="3" class="bc-column" style="--mark-delay:'+delay+'ms"');
+    chart+='<g class="bc-tip" style="--mark-delay:'+delay+'ms">'+line(x,y(mean-sd),x,y(mean+sd),C.ink);
+    for(const v of [mean-sd,mean+sd]) chart+=line(x-5,y(v),x+5,y(v),C.ink);
+    chart+=txt(x,y(mean+sd)-9,f1(mean)+'%','text-anchor="middle" class="chart-label" font-weight="700" fill="'+color+'"')+'</g>';
+    chart+=txt(x,bottom+23,name,'text-anchor="middle" class="chart-label"');
   });
-  s+=txt(m.l,h-6,'Success rate across 300 episodes / seed','class="axis-label"');
-  draw(el,w,h,s,'Individual training seed success, mean and sample standard deviation across three seeds.');
+  draw(el,w,height,chart,'Mean policy success across three training seeds with one sample standard deviation.');
 }
 function bcTasks(){
-  const el=$('#bc-task-chart'),w=svgWidth(el),h=268,m={l:112,r:16,t:20,b:33},pw=w-m.l-m.r,x=v=>m.l+v/100*pw;
+  const el=$('#bc-task-chart'),w=svgWidth(el),left=110,right=w-46,top=34,band=64;
   const rows=[['Soup + sauce',18.7,11.3,39.3],['Stove + moka pot',23.3,24.7,45.3],['Two mugs',34.7,34.0,31.3],['Book + caddy',30.0,33.3,82.7],['Mug + pudding',23.3,26.0,28.0],['Mug + microwave',17.3,14.0,32.0]];
-  let s='';[0,25,50,75,100].forEach(v=>{s+=line(x(v),m.t,x(v),h-m.b);s+=txt(x(v),h-m.b+15,v+'%','text-anchor="middle" class="axis-label"');});
-  rows.forEach(([name,u,t,p],i)=>{const yy=m.t+17+i*33;s+='<g class="result-row" style="--mark-delay:'+(i*75)+'ms">';s+=txt(m.l-8,yy+4,name,'text-anchor="end" class="axis-label"');s+=line(x(Math.min(u,t,p)),yy,x(Math.max(u,t,p)),yy,'#bfcdd0','stroke-width="1.8"');
-    s+='<g><title>Uniform BC '+f1(u)+'%</title>'+circle(x(u),yy-4,4,C.blue)+'</g>';
-    s+='<g><title>TOPReward '+f1(t)+'%</title>'+rect(x(t)-3.6,yy+2,7.2,7.2,C.gray,'rx="1"')+'</g>';
-    s+='<g><title>PIVOT '+f1(p)+'%</title>'+circle(x(p),yy,5.2,C.red,'stroke="white" stroke-width="1"')+'</g>';s+='</g>';
+  const colors=[C.blue,C.gray,C.red],bottom=top+band*rows.length;
+  const x=v=>left+(right-left)*v/100;
+  let chart='';
+  ['Uniform','TOPReward','PIVOT'].forEach((label,i)=>{
+    chart+=rect(9+i*87,4,9,9,colors[i],'rx="2"')+txt(23+i*87,13,label,'class="axis-label"');
   });
-  s+=txt(m.l,h-4,'● PIVOT','class="axis-label" fill="'+C.red+'" font-weight="700"');
-  s+=txt(m.l+64,h-4,'● Uniform','class="axis-label" fill="'+C.blue+'"');
-  s+=txt(m.l+133,h-4,'■ TOPReward','class="axis-label" fill="'+C.gray+'"');
-  draw(el,w,h,s,'Mean success per task for PIVOT, Uniform BC and TOPReward. PIVOT leads on five tasks; uniform BC leads on two mugs.');
+  for(const v of [0,25,50,75,100]){
+    chart+=line(x(v),top,x(v),bottom)+txt(x(v),bottom+16,v+'%','class="axis-label" text-anchor="middle"');
+  }
+  rows.forEach(([task,...values],i)=>{
+    const y=top+i*band+5;
+    chart+=txt(left-8,y+22,task,'class="axis-label" text-anchor="end"');
+    values.forEach((v,j)=>{
+      chart+=rect(left,y+j*14,x(v)-left,10,colors[j],'rx="2" class="result-bar" style="--mark-delay:'+(i*55+j*35)+'ms"');
+      chart+=txt(x(v)+5,y+j*14+9,f1(v),'class="axis-label" fill="'+colors[j]+'"');
+    });
+  });
+  draw(el,w,bottom+26,chart,'Policy success for six tasks, grouped by Uniform BC, TOPReward and PIVOT.');
 }
-function renderCharts(){drawDepth();globalChart('#global-chart','voc');globalChart('#kendall-chart','kendall');dotPlot('#action-libero',actionData.libero);dotPlot('#action-pro',actionData.pro);bcSeeds();bcTasks();traceChart();matchingChart()}
+function renderCharts(){drawDepth();globalChart('#global-chart','voc');globalChart('#kendall-chart','kendall');dotPlot('#action-pro',actionData.pro);bcSeeds();bcTasks();traceChart();matchingChart()}
 renderCharts();
 let resizeTimer;
 window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(renderCharts,100)});
 
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pauseTeaser();pauseTrace();pauseMatch()}});
-$$('video').forEach(v=>v.addEventListener('play',()=>{pauseTeaser();pauseTrace();pauseMatch()}));
+$$('video:not(#match-preview)').forEach(v=>v.addEventListener('play',()=>{pauseTeaser();pauseTrace();pauseMatch()}));
 if('IntersectionObserver' in window){
   const playbackObserver=new IntersectionObserver(entries=>entries.forEach(e=>{
     if(e.isIntersecting)return;

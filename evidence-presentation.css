@@ -94,3 +94,22 @@
 .training-example a,.training-page>a{text-decoration:underline;text-underline-offset:.15em}
 .training-page{padding-block:48px}
 .trace-sequence{margin-top:48px}
+#match-query{position:relative;overflow:hidden}
+#match-preview{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;pointer-events:none}
+#match-query.previewing #match-preview{opacity:1}
+@media(prefers-reduced-motion:no-preference){
+ .chart-shown .bc-column{transform-box:fill-box;transform-origin:center bottom;animation:bc-rise .78s cubic-bezier(.2,.75,.25,1) var(--mark-delay) both}
+ .chart-shown .bc-tip{animation:bc-note .32s ease calc(.52s + var(--mark-delay)) both}
+ @keyframes bc-rise{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+ @keyframes bc-note{from{opacity:0}to{opacity:1}}
+}
+.match-weight{transform-origin:center bottom;transform-box:fill-box}
+@media(prefers-reduced-motion:no-preference){
+ #match-chart.sweeping .match-weight,#match-chart.sweeping .phase-guide{transition:transform .29s cubic-bezier(.25,.56,.36,1),fill .23s}
+}
+#match-details{margin-top:12px}
+#match-details .matching-profile{margin:0 auto 24px}
+#match-details>.detail-body>.reference-rail{margin-top:14px}
+@media(prefers-reduced-motion:no-preference){
+ #match-chart.settling .match-weight,#match-chart.settling .phase-guide{transition:transform .34s ease-out}
+}

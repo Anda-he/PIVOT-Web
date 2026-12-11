@@ -110,3 +110,13 @@
   .paper-credits .hero-links { justify-content: flex-start; gap: 2px 13px; }
   .paper-credits .hero-links .button { min-height: 36px; font-size: 12px; }
 }
+.hero .cover-inscription{position:absolute;z-index:2;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:0 5% 5%;color:white;pointer-events:none;background:linear-gradient(0deg,#071c26cf,transparent 67%)}
+.cover-inscription>span{font-size:clamp(10px,1vw,14px);font-weight:750;letter-spacing:.22em}
+.hero .cover-inscription p{margin:.12em 0 0;font:500 clamp(34px,5.6vw,84px)/.95 "Source Serif 4",Georgia,serif;letter-spacing:-.045em;color:white}
+.hero .film-cover-play{top:auto;bottom:8%;right:5%;transform:none;z-index:3;gap:12px;background:#10262ece;backdrop-filter:blur(10px);border:1px solid #f8faf1aa;padding:7px 18px 7px 7px;color:white;box-shadow:0 4px 20px #00162055}
+.hero .film-play-disc,.hero .film-cover-play:is(:hover,:focus-visible,.is-loading) .film-play-disc{width:46px;height:46px;background:#fff7e9;color:#ad382d;box-shadow:inset 0 0 0 3px #fff7e9,inset 0 0 0 4px #c4ab91}
+.hero .film-play-disc svg{width:20px;height:20px}
+.hero .film-cover-play:hover .film-play-disc{transform:scale(1.06)}
+.hero .film-play-label{flex-direction:column;align-items:flex-start;gap:0}
+.hero .film-play-label small{color:#e6eae5}
+@media(max-width:600px){.hero .film-cover-play{padding:5px 10px 5px 5px;gap:7px}.hero .film-play-disc,.hero .film-cover-play:is(:hover,:focus-visible,.is-loading) .film-play-disc{width:35px;height:35px}}

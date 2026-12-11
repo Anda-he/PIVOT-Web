@@ -11,12 +11,12 @@
   <meta property="og:image" content="assets/overview.webp">
   <title>PIVOT — Reference-Calibrated Progress</title>
   <link rel="stylesheet" href="style.css?v=11">
-  <link rel="stylesheet" href="hero-presentation.css">
+  <link rel="stylesheet" href="hero-presentation.css?v=film2">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <script src="script.js?v=direct" defer></script>
-  <script src="visuals.js?v=direct" defer></script>
-  <script src="motion.js?v=direct" defer></script>
-  <link rel="stylesheet" href="evidence-presentation.css?v=direct">
+  <script src="visuals.js?v=matchfilm" defer></script>
+  <script src="motion.js?v=pro" defer></script>
+  <link rel="stylesheet" href="evidence-presentation.css?v=matchfilm">
   <link rel="stylesheet" href="screening.css?v=direct">
   <script defer src="screening.js?v=direct"></script>
 </head>
@@ -49,6 +49,7 @@
               <div class="film-mosaic-row reel-row"><div class="film-reel-track"><div class="film-reel-tile"><img alt="" src="assets/film-cover/cloth.webp" decoding="async"></div><div class="film-reel-tile"><img alt="" src="assets/film-cover/coffee.webp" decoding="async"></div><div class="film-reel-tile"><img alt="" src="assets/film-cover/oven.webp" decoding="async"></div><div class="film-reel-tile"><img alt="" src="assets/film-cover/block.webp" decoding="async"></div><div class="film-reel-tile"><img alt="" src="assets/film-cover/cloth-start.webp" decoding="async"></div><div class="film-reel-tile"><img alt="" src="assets/film-cover/plates-start.webp" decoding="async"></div><div class="film-reel-tile"><img alt="" src="assets/film-cover/milk.webp" decoding="async"></div><div class="film-reel-tile"><img alt="" src="assets/film-cover/sim.webp" decoding="async"></div></div></div>
               <div class="film-mosaic-row"><div class="film-tile"><img alt="" src="assets/film-cover/milk.webp" decoding="async"></div><div class="film-tile"><img alt="" src="assets/film-cover/hydra.webp" decoding="async"></div><div class="film-tile"><img alt="" src="assets/film-cover/sim.webp" decoding="async"></div><div class="film-tile"><img alt="" src="assets/film-cover/toy2.webp" data-motion-src="assets/film-cover/toy2-motion.webp" decoding="async"></div></div>
             </div>
+            <div class="cover-inscription" aria-hidden="true"><span>PIVOT</span><p>Progress,<br><em>beyond time.</em></p></div>
             <button type="button" class="film-cover-play" id="film-cover-play" aria-label="Play the PIVOT project film, 23 seconds" aria-controls="overview-film">
               <span class="film-play-disc"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 6.5 26 16 11 25.5Z" fill="currentColor"/></svg></span>
               <span class="film-play-label"><strong>Watch film</strong><small>0:23</small></span>
@@ -146,7 +147,7 @@
           <div class="matching-top"><div><span class="micro">Open X-Embodiment · π₀.₅</span><h3>Place the blue cup into the brown cup</h3></div></div>
           <div class="matching-body">
             <div class="matching-frames">
-              <figure><span class="micro">Current observation</span><div id="match-query" class="sprite-frame" role="img" aria-label="Query observation"></div><figcaption id="match-query-caption">Query frame</figcaption></figure>
+              <figure><span class="micro">Current observation</span><div id="match-query" class="sprite-frame" role="img" aria-label="Query observation"><video id="match-preview" muted playsinline preload="none" aria-hidden="true" src="assets/match-query.mp4"></video></div><figcaption id="match-query-caption">Query frame</figcaption></figure>
               <figure><span class="micro">Strongest reference match</span><div id="match-reference" class="sprite-frame" role="img" aria-label="Strongest matching reference observation"></div><figcaption id="match-reference-caption">Reference frame</figcaption></figure>
             </div>
             <div class="match-readout">
@@ -160,9 +161,9 @@
           </div>
           <div class="evidence-block" id="match-details"><h4>Matching the current observation to 24 reference frames</h4>
             <div class="detail-body">
+              <div class="matching-profile"><div class="profile-header"><h3>Relative match strength</h3></div><div id="match-chart" class="chart-canvas" role="img" aria-label="Matching profile across all 24 reference observations"></div><div class="profile-legend"><i class="legend-line teal"></i> <span id="profile-legend-text">Share of match weight (sums to 1)</span> <i class="legend-line red dashed"></i> Weighted phase</div></div>
               <div class="reference-rail" id="reference-rail" aria-label="Eight sampled reference observations"></div>
               <div class="anchor-track" id="anchor-track" aria-hidden="true"></div>
-              <div class="matching-profile"><div class="profile-header"><h3>Match profile</h3></div><div id="match-chart" class="chart-canvas" role="img" aria-label="Matching profile across all 24 reference observations"></div><div class="profile-legend"><i class="legend-line teal"></i> <span id="profile-legend-text">Share of match weight (sums to 1)</span> <i class="legend-line red dashed"></i> Weighted phase</div></div>
               <p class="chart-note">All 24 reference observations contribute. The model compares front and wrist views and estimates the strongest match.</p>
             </div>
           </div>
@@ -197,12 +198,11 @@
           <div class="result-lead"><span class="micro">LIBERO-PRO · 400 episodes · 8 position-swap tasks</span><h3>Action selection raises success from 49.3% to 64.8%.</h3><p>PIVOT scores five-control previews from the frozen policy. The baseline selects a candidate at random.</p></div>
           <div class="result-figure"><div id="action-pro" class="chart-canvas" role="img" aria-label="LIBERO-PRO overall success by selector"></div></div>
         </div>
-        <div class="evidence-block"><h4>LIBERO success by selector</h4><div class="detail-body"><div id="action-libero" class="chart-canvas" role="img" aria-label="LIBERO average success by selector"></div><p class="chart-note">1,200 episodes across 40 LIBERO tasks.</p></div></div>
       </article>
       <article class="evidence-panel" id="bc-results">
         <div class="result-layout">
           <div class="result-lead"><span class="micro">LIBERO Long · 6 tasks · 3 training seeds</span><h3>Progress-weighted behavior cloning reaches 43.1% mean success.</h3><p>Uniform weighting reaches 24.6%. The trained policy runs without online scoring.</p></div>
-          <div class="result-figure"><div id="bc-seeds" class="chart-canvas" role="img" aria-label="Behavior cloning success by seed with means and sample standard deviations"></div><p class="chart-note">Dots show seeds. Diamonds and whiskers show the mean and one sample standard deviation.</p></div>
+          <div class="result-figure"><div id="bc-seeds" class="chart-canvas" role="img" aria-label="Behavior cloning success by seed with means and sample standard deviations"></div><p class="chart-note">Bars show mean success across three seeds. Whiskers show one sample standard deviation.</p></div>
         </div>
         <div class="evidence-block"><h4>Policy success by task</h4><div class="detail-body"><div id="bc-task-chart" class="chart-canvas" role="img" aria-label="Per-task behavior cloning success rates"></div><p class="chart-note">PIVOT leads on five tasks. Uniform weighting leads on the two-mug task.</p></div></div>
         <figure class="training-example"><img loading="lazy" src="assets/case-00.webp" width="1600" height="1940" alt="Successful and incomplete two-can placement rollouts with the corresponding progress scores"><figcaption>Both rollouts place the soup can. Only the successful rollout also places the tomato sauce. <a href="training-examples.html">All six training examples ↗</a></figcaption></figure>
