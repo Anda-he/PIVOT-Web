@@ -113,3 +113,7 @@
 @media(prefers-reduced-motion:no-preference){
  #match-chart.settling .match-weight,#match-chart.settling .phase-guide{transition:transform .34s ease-out}
 }
+@media(prefers-reduced-motion:no-preference){
+ #action-pro.chart-shown .result-number,#bc-task-chart.chart-shown .result-number{animation-delay:var(--label-delay)}
+ #bc-seeds.chart-awaiting:not(.chart-shown) .bc-column,#bc-seeds.chart-awaiting:not(.chart-shown) .bc-tip{opacity:0}
+}

@@ -389,7 +389,9 @@ function dotPlot(id,rows){
   [0,25,50,75,100].forEach(v=>{s+=line(x(v),m.t-8,x(v),h-m.b);s+=txt(x(v),h-10,v+'%','text-anchor="middle" class="axis-label"');});
   rows.forEach(([name,v],i)=>{const yy=m.t+i*rh,col=i===0?C.red:C.gray;
     s+=txt(m.l-8,yy+4,name,'text-anchor="end" class="chart-label"'+(i===0?' font-weight="700"':''));
-    s+=line(m.l,yy,x(v),yy,'#dce5e6','stroke-width="2" class="result-stem" style="--mark-delay:'+(i*70)+'ms"');s+=circle(x(v),yy,i===0?6:4.8,col,'stroke="white" stroke-width="1" class="result-dot" style="--mark-delay:'+(i*70)+'ms"');s+=txt(x(v)+9,yy+4,f1(v)+'%','class="chart-label result-number" font-weight="700" fill="'+col+'" data-row="'+i+'"');
+    const delay = i === 0 ? 1250 : (i - 1) * 65;
+    s+='<g style="--label-delay:'+ (delay+640) +'ms">';
+    s+=line(m.l,yy,x(v),yy,'#dce5e6','stroke-width="2" class="result-stem" style="--mark-delay:'+delay+'ms"');s+=circle(x(v),yy,i===0?6:4.8,col,'stroke="white" stroke-width="1" class="result-dot" style="--mark-delay:'+delay+'ms"');s+=txt(x(v)+9,yy+4,f1(v)+'%','class="chart-label result-number" font-weight="700" fill="'+col+'" data-row="'+i+'"')+'</g>';
   });
   draw(el,w,h,s,'Success rate by action selector; common zero to one hundred percent scale.');
 }
@@ -405,7 +407,7 @@ function bcSeeds(){
   }
   const slot=(right-left)/rows.length, width=Math.min(70,slot*.54);
   rows.forEach(([name,mean,sd,color],i)=>{
-    const x=left+slot*(i+.5), delay=i*105;
+    const x=left+slot*(i+.5), delay=name==='PIVOT'?1250:i*105;
     chart+=rect(x-width/2,y(mean),width,bottom-y(mean),color,'rx="3" class="bc-column" style="--mark-delay:'+delay+'ms"');
     chart+='<g class="bc-tip" style="--mark-delay:'+delay+'ms">'+line(x,y(mean-sd),x,y(mean+sd),C.ink);
     for(const v of [mean-sd,mean+sd]) chart+=line(x-5,y(v),x+5,y(v),C.ink);
@@ -430,8 +432,10 @@ function bcTasks(){
     const y=top+i*band+5;
     chart+=txt(left-8,y+22,task,'class="axis-label" text-anchor="end"');
     values.forEach((v,j)=>{
-      chart+=rect(left,y+j*14,x(v)-left,10,colors[j],'rx="2" class="result-bar" style="--mark-delay:'+(i*55+j*35)+'ms"');
-      chart+=txt(x(v)+5,y+j*14+9,f1(v),'class="axis-label" fill="'+colors[j]+'"');
+      const delay=j===2?1250+i*55:i*45+j*35;
+      chart+='<g style="--label-delay:'+(delay+520)+'ms">';
+      chart+=rect(left,y+j*14,x(v)-left,10,colors[j],'rx="2" class="result-bar" style="--mark-delay:'+delay+'ms"');
+      chart+=txt(x(v)+5,y+j*14+9,f1(v),'class="axis-label result-number" fill="'+colors[j]+'"')+'</g>';
     });
   });
   draw(el,w,bottom+26,chart,'Policy success for six tasks, grouped by Uniform BC, TOPReward and PIVOT.');
