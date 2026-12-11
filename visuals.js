@@ -284,16 +284,14 @@ function drawDepth(){
   s+=txt(m.l, h-3,'Best visual layers: SigLIP '+f3(d.siglip)+' · DINOv2 '+f3(d.dino),'class="axis-label"');
   draw(el,w,h,s,'Measured early, middle and late layer performance. π0 and π0.5 layers 6, 13, 18; OpenVLA layers 6, 15, 32. Dashed lines: best visual encoders.');
 }
-$$('[data-metric]').forEach(b=>b.addEventListener('click',()=>{depthMetric=b.dataset.metric;active(b,'[data-metric]');drawDepth();globalChart()}));
-function globalChart(){
-  const el=$('#global-chart'),w=svgWidth(el),h=205,m={l:94,r:45,t:20,b:24},pw=w-m.l-m.r;
-  const rows=depthMetric==='voc'?[['PIVOT (π₀.₅)',.892],['Robometer',.840],['TOPReward',.798],['PROGRESSOR',.612]]:[['PIVOT (π₀.₅)',.808],['Robometer',.720],['TOPReward',.656],['PROGRESSOR',.485]],rh=39;let s='';
-  $('#global-metric-label').textContent='Progress estimation · '+(depthMetric==='voc'?'VOC₀':'Kendall τb');
+function globalChart(selector, metric){
+  const el=$(selector),w=svgWidth(el),h=205,m={l:94,r:45,t:20,b:24},pw=w-m.l-m.r;
+  const rows=metric==='voc'?[['PIVOT (π₀.₅)',.892],['Robometer',.840],['TOPReward',.798],['PROGRESSOR',.612]]:[['PIVOT (π₀.₅)',.808],['Robometer',.720],['TOPReward',.656],['PROGRESSOR',.485]],rh=39;let s='';
   rows.forEach(([name,v],i)=>{const yy=m.t+i*rh,col=i===0?C.red:C.gray;s+=txt(m.l-8,yy+4,name,'text-anchor="end" class="chart-label"'+(i===0?' font-weight="700"':''));
     s+=rect(m.l,yy-5,pw,10,'#e9eeee','rx="2"');s+=rect(m.l,yy-5,v*pw,10,col,'rx="2" class="result-bar" style="--mark-delay:'+(i*85)+'ms"');s+=txt(w-m.r+8,yy+4,f3(v),'class="chart-label result-number" font-weight="700" fill="'+col+'" data-row="'+i+'"');
   });
   [0,.5,1].forEach(v=>s+=txt(m.l+pw*v,h-10,v,'text-anchor="middle" class="axis-label"'));
-  draw(el,w,h,s,'Temporal ordering '+(depthMetric==='voc'?'VOC0':'Kendall tau b')+' values for PIVOT, Robometer, TOPReward and PROGRESSOR; bars start at zero.');
+  draw(el,w,h,s,'Temporal ordering '+(metric==='voc'?'VOC0':'Kendall tau b')+' values for PIVOT, Robometer, TOPReward and PROGRESSOR; bars start at zero.');
 }
 const localRows=[
  ['PIVOT (π₀.₅)',[99.4,84.4,85.0,69.1,87.4],true],
@@ -307,7 +305,7 @@ const tbody=$('#local-matrix tbody');
 for(const [name,vals,ours] of localRows){
   const tr=document.createElement('tr');if(ours)tr.className='ours';if(name.includes('other-task'))tr.className='stress-row';
   const th=document.createElement('th');th.scope='row';th.textContent=name;tr.append(th);
-  vals.forEach(v=>{const td=document.createElement('td');td.textContent=f1(v)+'%';td.style.setProperty('--cell-value',v+'%');
+  [vals[4], ...vals.slice(0,4)].forEach(v=>{const td=document.createElement('td');td.textContent=f1(v)+'%';td.style.setProperty('--cell-value',v+'%');
     td.style.backgroundColor=ours?'rgba(200,55,45,'+(.045+v*.0017)+')':'rgba(49,79,80,'+(.025+v*.0015)+')';tr.append(td)});
   tbody.append(tr);
 }
@@ -350,19 +348,7 @@ function bcTasks(){
   s+=txt(m.l+133,h-4,'■ TOPReward','class="axis-label" fill="'+C.gray+'"');
   draw(el,w,h,s,'Mean success per task for PIVOT, Uniform BC and TOPReward. PIVOT leads on five tasks; uniform BC leads on two mugs.');
 }
-let localEvent=0;
-const events=[['grasp','Grasp and lift',80],['surface','Surface placement',40],['container','Container entry',40],['stack','Stacking',40]];
-function mobileLocal(){
-  const el=$('#mobile-local-chart');if(!el.offsetWidth)return;const [name,label,count]=events[localEvent];
-  $('#mobile-event-image').src='assets/event-'+name+'.webp';$('#mobile-event-image').alt=label+' before and after';$('#mobile-event-title').textContent=label+' · '+count+' events';
-  const w=svgWidth(el),h=243,m={l:112,r:37,t:17,b:26},pw=w-m.l-m.r,x=v=>m.l+v/100*pw;let s='';
-  [0,50,100].forEach(v=>{s+=line(x(v),m.t-8,x(v),h-m.b);s+=txt(x(v),h-9,v+'%','text-anchor="middle" class="axis-label"')});
-  localRows.forEach(([name,vals,ours],i)=>{const yy=m.t+i*32,v=vals[localEvent],col=ours?C.red:C.gray;const text=name.includes('other-task')?'Other-task ref.':name;
-    s+=txt(m.l-6,yy+4,text,'text-anchor="end" class="chart-label"');s+=line(m.l,yy,x(v),yy,'#dce5e6','stroke-width="2" class="result-stem" style="--mark-delay:'+(i*60)+'ms"');s+=circle(x(v),yy,ours?5.7:4.5,col,'class="result-dot" style="--mark-delay:'+(i*60)+'ms"');s+=txt(x(v)+7,yy+4,f1(v),'class="chart-label" font-weight="700" fill="'+col+'"');});
-  draw(el,w,h,s,label+' accuracy by scorer');
-}
-$$('[data-event]').forEach(b=>b.addEventListener('click',()=>{localEvent=Number(b.dataset.event);active(b,'[data-event]');mobileLocal()}));
-function renderCharts(){mobileLocal();drawDepth();globalChart();dotPlot('#action-libero',actionData.libero);dotPlot('#action-pro',actionData.pro);bcSeeds();bcTasks();traceChart();matchingChart()}
+function renderCharts(){drawDepth();globalChart('#global-chart','voc');globalChart('#kendall-chart','kendall');dotPlot('#action-libero',actionData.libero);dotPlot('#action-pro',actionData.pro);bcSeeds();bcTasks();traceChart();matchingChart()}
 renderCharts();
 let resizeTimer;
 window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(renderCharts,100)});

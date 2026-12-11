@@ -1,26 +1,3 @@
-(() => {
-  const buttons = Array.from(document.querySelectorAll('.screening-menu button'));
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  function show(button, animate) {
-    for (const candidate of buttons) {
-      const selected = candidate === button;
-      const panel = document.getElementById(candidate.getAttribute('aria-controls'));
-      candidate.setAttribute('aria-pressed', String(selected));
-      if (!selected) panel.querySelectorAll('video').forEach(video => video.pause());
-      panel.hidden = !selected;
-      if (selected && animate && !reduced.matches) {
-        panel.animate([{opacity: .35, transform:'translateY(8px)'}, {opacity:1, transform:'none'}], {duration:360,easing:'ease-out'});
-      }
-    }
-  }
-  buttons.forEach(button => button.addEventListener('click', () => show(button, true)));
-  show(buttons[0], false);
-  function openTrace() { document.querySelector('.trace-fold').open = true; }
-  document.querySelector('#replay-moment').addEventListener('click', openTrace);
-  if (location.hash === '#trace-explorer') openTrace();
-  window.addEventListener('hashchange', () => { if (location.hash === '#trace-explorer') openTrace(); });
-})();
-
 async function connectProgressTraces() {
   const response = await fetch('assets/timeline.json');
   if (!response.ok) return;
@@ -49,7 +26,4 @@ async function connectProgressTraces() {
 }
 connectProgressTraces().catch(() => {
   document.querySelectorAll('.clip-score').forEach(chart => chart.hidden = true);
-});
-document.querySelector('.trace-fold').addEventListener('toggle', event => {
-  if (event.currentTarget.open && traceData) updateTrace();
 });
