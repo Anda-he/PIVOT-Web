@@ -1,0 +1,112 @@
+/* A compact paper heading gives the recorded observations the first screen. */
+.hero.shell {
+  padding-top: clamp(22px, 3vw, 46px);
+}
+.hero .hero-copy { max-width: 1100px; }
+.hero .hero-copy h1 {
+  max-width: 1100px;
+  font-size: clamp(31px, 4vw, 55px);
+  line-height: 1.03;
+  text-wrap: balance;
+}
+.hero .hero-copy .lead {
+  max-width: 76ch;
+  margin-top: 12px;
+  font-size: clamp(13px, 1.3vw, 17px);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+.hero .hero-film { margin-top: clamp(16px, 2vw, 28px); }
+.hero .film-stage { border-radius: 7px; }
+.hero .film-mosaic {
+  inset: 0;
+  gap: 3px;
+  background: #11252b;
+}
+.hero .film-mosaic-row { gap: 3px; }
+.hero .film-tile img, .hero .film-reel-tile img { filter: none; }
+.hero .film-reel-track { gap: 3px; }
+.hero .film-reel-tile { flex-basis: calc((100% - 9px) / 4); }
+.hero .film-cover-play {
+  top: 64%;
+  bottom: auto;
+  right: 3%;
+  flex-direction: row;
+  gap: 9px;
+  min-height: 44px;
+  padding: 8px 15px 8px 9px;
+  transform: translateY(-100%);
+  border: 1px solid #ffffff7d;
+  border-radius: 30px;
+  background: #10282f;
+  box-shadow: 0 2px 12px #00121938;
+}
+.hero .film-cover-play:hover { background: #22434b; }
+.hero .film-play-disc,
+.hero .film-cover-play:is(:hover, :focus-visible, .is-loading) .film-play-disc {
+  width: 26px;
+  height: 26px;
+  border: 0;
+  animation: none;
+  transform: none;
+  box-shadow: none;
+  color: #152f35;
+  background: #fbfcfc;
+  backdrop-filter: none;
+}
+.hero .film-play-disc::before { display: none; }
+.hero .film-play-disc svg { width: 13px; height: 13px; margin-left: 2px; filter: none; }
+.hero .film-play-label { flex-direction: row; align-items: baseline; gap: 8px; text-shadow: none; }
+.hero .film-play-label strong { font-size: 14px; }
+.hero .film-play-label small { font-size: 11px; font-variant-numeric: tabular-nums; }
+.hero .cover-animate .film-mosaic, .hero .cover-animate .film-mosaic-row { animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero .cover-animate .film-reel-track { animation: pivot-reel-arrive 3.5s cubic-bezier(.18,.68,.25,1) both; }
+  @keyframes pivot-reel-arrive { from { transform: translateX(-48%); } to { transform: none; } }
+}
+.hero .hero-film figcaption { padding-top: 8px; }
+.paper-credits {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 26px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.paper-credits .byline, .paper-credits .hero-links { margin: 0; }
+.paper-credits .byline { font-size: 15px; }
+.paper-credits .affiliations { margin-top: 2px; }
+.paper-credits .hero-links { justify-content: flex-end; gap: 8px 14px; }
+.paper-credits .button {
+  min-height: 38px;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  border-radius: 0;
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 4px;
+}
+.paper-credits .button:hover { text-decoration-color: var(--red); transform: none; }
+@media (min-width: 761px) and (max-height: 840px) {
+  .hero .film-cover-play { top: 50%; bottom: auto; transform: translateY(-50%); }
+}
+@media (max-width: 760px) {
+  .hero .film-mosaic { grid-template-rows: 1fr 1fr; }
+  .hero .film-mosaic-row:last-child { display: none; }
+  .hero .film-mosaic-row:not(.reel-row) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero .film-mosaic-row:first-child .film-tile:is(:nth-child(2), :nth-child(4)) { display: none; }
+  .hero .film-reel-tile { flex-basis: calc((100% - 6px) / 3); }
+  .hero .film-cover-play { top: auto; transform: none; right: 9px; bottom: 9px; gap: 6px; padding: 6px 11px 6px 7px; }
+  .hero .film-play-label strong { font-size: 12px; }
+  .hero .hero-film figcaption { display: flex; flex-wrap: wrap; gap: 1px 12px; }
+  .hero .hero-film figcaption a { margin-top: 0; }
+  .paper-credits { flex-wrap: wrap; gap: 6px; margin-top: 13px; padding-top: 11px; }
+  .paper-credits .author-details { width: 100%; }
+  .paper-credits .byline { font-size: 14px; }
+  .paper-credits .affiliations { gap: 1px 12px; font-size: 11px; }
+  .paper-credits .hero-links { justify-content: flex-start; gap: 2px 13px; }
+  .paper-credits .hero-links .button { min-height: 36px; font-size: 12px; }
+}

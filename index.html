@@ -11,10 +11,15 @@
   <meta property="og:image" content="assets/overview.webp">
   <title>PIVOT — Reference-Calibrated Progress</title>
   <link rel="stylesheet" href="style.css?v=11">
+  <link rel="stylesheet" href="hero-presentation.css">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <script src="script.js?v=10" defer></script>
   <script src="visuals.js?v=9" defer></script>
   <script src="motion.js?v=9" defer></script>
+  <link rel="stylesheet" href="evidence-presentation.css">
+  <script defer src="evidence-presentation.js"></script>
+  <link rel="stylesheet" href="screening.css">
+  <script defer src="screening.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -22,7 +27,7 @@
     <div class="nav-inner">
       <a class="brand" href="#top" aria-label="PIVOT home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>PIVOT<span class="brand-dot">.</span></a>
       <nav aria-label="Main navigation">
-        <a href="#overview">Overview</a><a href="#method">Method</a><a href="#results">Results</a><a href="#demos">Examples</a>
+        <a href="#overview">Overview</a><a href="#demos">Films</a><a href="#method">Method</a><a href="#results">Results</a>
       </nav>
       <a class="nav-code" href="https://github.com/Anda-he/PIVOT-CodeBase">GitHub <span aria-hidden="true">↗</span></a>
     </div>
@@ -32,17 +37,7 @@
     <section class="hero shell" id="top">
       <div class="hero-copy">
         <h1><span class="accent">PIVOT:</span> Reference-Calibrated Progress from Vision–Language–Action Representations</h1>
-        <div class="byline">
-          <strong>ANDA HE<sup>1</sup></strong><span class="byline-sep"></span><strong>Haojian Huang<sup>2</sup></strong>
-        </div>
-        <div class="affiliations"><span><sup>1</sup> University of Wisconsin–Madison</span><span><sup>2</sup> The University of Hong Kong</span></div>
-        <div class="hero-links">
-          <a class="button primary" href="https://github.com/Anda-he/PIVOT-CodeBase"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.76-.24.76-.53v-2.16c-3.12.68-3.78-1.33-3.78-1.33-.51-1.29-1.25-1.63-1.25-1.63-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 .1 2.1 1.2 3.2.8.11-.73.39-1.23.71-1.51-2.49-.28-5.1-1.24-5.1-5.54 0-1.23.44-2.24 1.16-3.02-.12-.28-.51-1.43.11-2.98 0 0 .94-.31 3.08 1.15a10.6 10.6 0 0 1 5.61 0c2.14-1.46 3.07-1.15 3.07-1.15.62 1.55.23 2.7.11 2.98.72.78 1.16 1.79 1.16 3.02 0 4.31-2.62 5.25-5.12 5.53.4.35.76 1.03.76 2.07v3.3c0 .29.2.64.77.53A11.2 11.2 0 0 0 12 .8z"/></svg> Code <span aria-hidden="true">↗</span></a>
-          <a class="button secondary" href="#results">Results <span aria-hidden="true">↓</span></a>
-          <a class="button secondary" href="#demos">Demos <span aria-hidden="true">↓</span></a>
-          <span class="paper-status">Preprint forthcoming</span>
-        </div>
-        <p class="lead">Fine-grained robot progress from <strong>one successful demonstration</strong> and a frozen vision–language–action model.</p>
+        <p class="lead">One successful demonstration calibrates progress estimates from a frozen model.</p>
       </div>
       <figure class="hero-film" id="film">
         <div class="film-stage" id="film-stage">
@@ -55,21 +50,28 @@
               <div class="film-mosaic-row reel-row"><div class="film-reel-track"><div class="film-reel-tile"><img alt="" src="assets/film-cover/cloth.webp" decoding="async"></div><div class="film-reel-tile"><img alt="" src="assets/film-cover/coffee.webp" decoding="async"></div><div class="film-reel-tile"><img alt="" src="assets/film-cover/oven.webp" decoding="async"></div><div class="film-reel-tile"><img alt="" src="assets/film-cover/block.webp" decoding="async"></div><div class="film-reel-tile"><img alt="" src="assets/film-cover/cloth-start.webp" decoding="async"></div><div class="film-reel-tile"><img alt="" src="assets/film-cover/plates-start.webp" decoding="async"></div><div class="film-reel-tile"><img alt="" src="assets/film-cover/milk.webp" decoding="async"></div><div class="film-reel-tile"><img alt="" src="assets/film-cover/sim.webp" decoding="async"></div></div></div>
               <div class="film-mosaic-row"><div class="film-tile"><img alt="" src="assets/film-cover/milk.webp" decoding="async"></div><div class="film-tile"><img alt="" src="assets/film-cover/hydra.webp" decoding="async"></div><div class="film-tile"><img alt="" src="assets/film-cover/sim.webp" decoding="async"></div><div class="film-tile"><img alt="" src="assets/film-cover/toy2.webp" data-motion-src="assets/film-cover/toy2-motion.webp" decoding="async"></div></div>
             </div>
-            <div class="film-cover-shade" aria-hidden="true"></div>
-            <div class="film-cover-kicker"><span class="film-cover-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>PIVOT <span class="cover-divider">/</span> Project film</span></div>
-            <div class="film-cover-copy">
-              <p class="film-cover-title">Progress,<br><em>beyond time.</em></p>
-              <p class="film-cover-subtitle">One successful demonstration.<br class="cover-mobile-break"> Frozen VLA representations.</p>
-            </div>
             <button type="button" class="film-cover-play" id="film-cover-play" aria-label="Play the PIVOT project film, 23 seconds" aria-controls="overview-film">
               <span class="film-play-disc"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 6.5 26 16 11 25.5Z" fill="currentColor"/></svg></span>
               <span class="film-play-label"><strong>Watch film</strong><small>0:23</small></span>
             </button>
-            <div class="film-cover-footer"><span>Recorded robot observations</span><span>Open X-Embodiment <i></i> LIBERO</span></div>
           </div>
         </div>
-        <figcaption><span><strong>Project overview</strong> · Real robot observations and measured PIVOT progress.</span><a href="#overview" class="text-link">Explore the recorded traces <span aria-hidden="true">↓</span></a></figcaption>
+        <figcaption><span><strong>Project film.</strong> Recorded robot trajectories and their PIVOT progress estimates.</span><a href="#overview" class="text-link">Explore the recorded traces <span aria-hidden="true">↓</span></a></figcaption>
       </figure>
+      <div class="paper-credits">
+        <div class="author-details">
+          <div class="byline">
+            <strong>ANDA HE<sup>1</sup></strong><span class="byline-sep"></span><strong>Haojian Huang<sup>2</sup></strong>
+          </div>
+          <div class="affiliations"><span><sup>1</sup> University of Wisconsin–Madison</span><span><sup>2</sup> The University of Hong Kong</span></div>
+        </div>
+        <div class="hero-links">
+          <a class="button primary" href="https://github.com/Anda-he/PIVOT-CodeBase"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.76-.24.76-.53v-2.16c-3.12.68-3.78-1.33-3.78-1.33-.51-1.29-1.25-1.63-1.25-1.63-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 .1 2.1 1.2 3.2.8.11-.73.39-1.23.71-1.51-2.49-.28-5.1-1.24-5.1-5.54 0-1.23.44-2.24 1.16-3.02-.12-.28-.51-1.43.11-2.98 0 0 .94-.31 3.08 1.15a10.6 10.6 0 0 1 5.61 0c2.14-1.46 3.07-1.15 3.07-1.15.62 1.55.23 2.7.11 2.98.72.78 1.16 1.79 1.16 3.02 0 4.31-2.62 5.25-5.12 5.53.4.35.76 1.03.76 2.07v3.3c0 .29.2.64.77.53A11.2 11.2 0 0 0 12 .8z"/></svg> Code <span aria-hidden="true">↗</span></a>
+          <a class="button secondary" href="#results">Results <span aria-hidden="true">↓</span></a>
+          <a class="button secondary" href="#demos">Demos <span aria-hidden="true">↓</span></a>
+          <span class="paper-status">Preprint forthcoming</span>
+        </div>
+      </div>
       <div class="hero-results" aria-label="Main results">
         <a href="#results"><span class="micro">Global progress</span><strong>0.892</strong><span class="hero-metric-note">VOC₀ · OXE</span></a>
         <a href="#local-results"><span class="micro">Local progress</span><strong>87.4<span>%</span></strong><span class="hero-metric-note">State-gain ranking accuracy</span></a>
@@ -80,13 +82,13 @@
 
     <section class="section shell" id="overview">
       <div class="section-heading">
-        <div class="section-number">01 <span>/</span> Overview</div>
-        <h2>Progress is more than<br class="desktop-break"> the passage of time.</h2>
-        <p>Similar appearances. Different task states.</p>
+        <div class="section-number">Overview</div>
+        <h2>What happens when the grasp slips?</h2>
+
       </div>
       <div class="hero-teaser" id="hero-teaser">
         <div class="teaser-heading">
-          <div><span class="micro">The motivation</span><h2>A grasp lost in five steps.</h2></div>
+          <div><strong>Five control steps after grasping the mug</strong></div>
           <span class="teaser-recording"><i class="mini-dot red"></i> Recorded LIBERO execution</span>
         </div>
         <div class="teaser-evidence"><div class="teaser-observations"><div class="teaser-panel-title">Recorded observations <span>Control step</span></div><div class="teaser-filmstrip" aria-label="Three recorded observations in chronological order">
@@ -104,6 +106,7 @@
           <a href="#trace-explorer" id="replay-moment" class="text-link replay-link">Explore the full trajectory <span aria-hidden="true">↓</span></a>
         </div>
       </div>
+      <details class="trace-fold"><summary>Inspect the trajectory frame by frame</summary>
       <div class="explorer-panel" id="trace-explorer" aria-label="Interactive progress trace">
         <div class="explorer-top"><div class="explorer-tabs" role="group" aria-label="Select rollout"><button data-rollout="failure" class="seg active" aria-pressed="true">Loss without recovery</button><button data-rollout="success" class="seg" aria-pressed="false">Recovery and success</button></div><span class="micro">Recorded in LIBERO simulation</span></div>
         <div class="explorer-body">
@@ -122,103 +125,19 @@
         <div class="timeline-control"><label for="timeline-slider">Scrub recorded observations <span id="timeline-count"></span></label><div class="playback-row"><button class="playback-button" id="trace-play" type="button" aria-pressed="false" disabled><span class="play-icon" aria-hidden="true">▶</span><span class="play-text">Play</span></button><input id="timeline-slider" type="range" min="0" max="104" value="14" step="1"><span class="play-rate">1×</span></div><div class="event-jumps" id="event-jumps"></div></div>
         <div class="chart-note">Fixed per-method display scales across both rollouts. Dots: measured scores. Contact labels: simulator predicate.</div>
       </div>
+      </details>
       <details class="paper-figure"><summary>View the paper overview figure</summary><figure class="figure-card"><img src="assets/overview.webp" alt="Paper overview with recorded continuations and progress estimates." width="1600" height="763" loading="lazy"><figcaption><span class="figure-index">Paper Fig. 1</span><span>Fine-grained progress feedback for robot control.</span></figcaption></figure></details>
     </section>
 
-    <section class="section tinted" id="method">
-      <div class="shell">
-        <div class="section-heading">
-          <div class="section-number">02 <span>/</span> Method</div>
-          <h2>One reference.<br class="desktop-break"> Two complementary signals.</h2>
-          <p>Phase position + calibrated matching strength.</p>
+<section class="screening" id="demos"><div class="shell"><div class="screening-heading"><h2>Watch PIVOT in action</h2></div><div class="screening-menu" role="group" aria-label="Choose examples"><button type="button" aria-controls="screening-0" aria-pressed="true"><img src="assets/grasp-held.jpg" width="64" height="40" alt="" loading="lazy"><span>Grasp and release</span></button><button type="button" aria-controls="screening-1" aria-pressed="false"><img src="assets/cross-coffee.jpg" width="64" height="40" alt="" loading="lazy"><span>Across domains</span></button><button type="button" aria-controls="screening-2" aria-pressed="false"><img src="assets/case-00.webp" width="64" height="40" alt="" loading="lazy"><span>Training traces</span></button></div><div class="screening-panel" id="screening-0" aria-label="Grasp loss and recovery"><div class="paired-controls"><button type="button" class="playback-button pair-play" data-pair="grasp-pair" aria-pressed="false"><span class="play-icon" aria-hidden="true">▶</span><span class="play-text">Play both</span></button><span>Independent rollouts · synchronized playback</span></div><div class="video-grid" id="grasp-pair">
+          <article class="video-card"><div class="video-label"><span class="mini-dot red"></span> Recovery and success</div><video controls muted playsinline preload="none" poster="assets/grasp-held-cameras.jpg" src="assets/grasp-held-cameras.mp4" aria-label="Recovery and successful rollout"></video><div class="clip-score" data-clip="success"><span>PIVOT progress</span><svg viewBox="0 0 400 60" preserveAspectRatio="none" role="img" aria-label="Measured PIVOT progress through this rollout"></svg></div></article>
+          <article class="video-card"><div class="video-label"><span class="mini-dot teal"></span> Loss without recovery</div><video controls muted playsinline preload="none" poster="assets/grasp-lost-cameras.jpg" src="assets/grasp-lost-cameras.mp4" aria-label="Rollout with grasp loss without recovery"></video><div class="clip-score" data-clip="failure"><span>PIVOT progress</span><svg viewBox="0 0 400 60" preserveAspectRatio="none" role="img" aria-label="Measured PIVOT progress through this rollout"></svg></div></article>
         </div>
-        <div class="matching-panel">
-          <div class="matching-top"><div><span class="micro">A real OXE example · π₀.₅</span><h3>Match an observation to its reference</h3></div><span class="tag">24 reference observations</span></div>
-          <p class="match-task"><strong>Task:</strong> Pick up the blue cup and put it into the brown cup.</p>
-          <div class="reference-rail" id="reference-rail" aria-label="Sampled reference observations"></div><div class="anchor-track" id="anchor-track" aria-hidden="true"></div>
-          <div class="matching-body">
-            <div class="matching-frames">
-              <figure><span class="micro">Current observation</span><div id="match-query" class="sprite-frame" role="img" aria-label="Query observation"></div><figcaption id="match-query-caption">Query frame</figcaption></figure>
-              <figure><span class="micro">Strongest reference match</span><div id="match-reference" class="sprite-frame" role="img" aria-label="Strongest matching reference observation"></div><figcaption id="match-reference-caption">Reference frame</figcaption></figure>
-            </div>
-            <div class="matching-profile"><div class="profile-header"><h3>Match profile</h3><div class="view-toggle" role="group" aria-label="Matching profile"><button class="seg active" data-match-profile="weights" aria-pressed="true">Phase weights</button><button class="seg" data-match-profile="raw" aria-pressed="false">Raw matches</button></div></div><div id="match-chart" class="chart-canvas" role="img" aria-label="Raw Gaussian matching weights across every reference observation"></div><div class="profile-legend"><i class="legend-line teal"></i> <span id="profile-legend-text">Share of match weight (sums to 1)</span> <i class="legend-line red dashed"></i> Weighted phase</div></div>
-          </div>
-          <div class="score-flow"><div><span>Phase position</span><strong id="phase-number">—</strong><small>Relative location</small></div><b>+</b><div><span>Matching correction</span><strong id="correction-number">—</strong><small>Calibrated strength</small></div><b>=</b><div class="flow-output"><span>PIVOT progress</span><strong id="progress-number">—</strong><small>Raw, unclipped score</small></div></div>
-          <div class="timeline-control"><label for="match-slider">Move through a separate query trajectory <span id="match-count"></span></label><div class="playback-row"><button class="playback-button" id="match-play" type="button" aria-pressed="false" disabled><span class="play-icon" aria-hidden="true">▶</span><span class="play-text">Play</span></button><input type="range" id="match-slider" min="0" max="23" value="14" step="1"><span class="play-rate">Sampled frames</span></div></div>
-          <p class="chart-note">Frozen VLA features (front + wrist); all 24 anchors contribute. The strongest match is model-estimated.</p>
-        </div>
-        <details class="paper-figure"><summary>View the paper's complete method diagram</summary><figure class="figure-card method-figure"><img src="assets/method.webp" alt="PIVOT reference-only calibration and progress scoring diagram." width="1600" height="665" loading="lazy"><figcaption><span class="figure-index">Method</span><span>Reference-only phase and matching-strength calibration.</span></figcaption></figure></details>
-        <div class="method-grid">
-          <div class="method-step"><span class="step-dot">1</span><div><h3>Encode</h3><p>Frozen VLA features.</p></div></div>
-          <div class="method-step"><span class="step-dot">2</span><div><h3>Match</h3><p>Phase and match strength.</p></div></div>
-          <div class="method-step"><span class="step-dot">3</span><div><h3>Calibrate</h3><p>Reference-only calibration.</p></div></div>
-        </div>
-        <div class="equation-card">
-          <div><span class="micro">Global progress</span><div class="equation"><i>G</i><sub>R</sub>(<i>z</i>) = <span class="eq-phase"><i>P</i><sub>R</sub>(<i>z</i>)</span> + <span class="eq-density"><i>s</i><sub>R</sub> log <i>D</i><sub>R</sub>(<i>z</i>)</span></div></div>
-          <div class="equation-key"><span><i class="mini-dot teal"></i> Phase position</span><span><i class="mini-dot red"></i> Calibrated matching strength</span></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section shell" id="results">
-      <div class="section-heading">
-        <div class="section-number">03 <span>/</span> Results</div>
-        <h2>Better progress.<br class="desktop-break"> Better decisions.</h2>
-        <p>OXE · LIBERO · LIBERO-PRO</p>
-      </div>
-      <article class="evidence-panel">
-        <div class="evidence-header"><div><span class="micro">01 / Global progress</span><h3>Stronger temporal correlation in middle layers.</h3><p>Same estimator, different representations.</p></div><div class="view-toggle" role="group" aria-label="Temporal ordering metric"><button class="seg active" data-metric="voc" aria-pressed="true">VOC₀</button><button class="seg" data-metric="kendall" aria-pressed="false">Kendall τb</button></div></div>
-        <div class="global-evidence">
-          <div><div id="depth-chart" class="chart-canvas" role="img" aria-label="Temporal correlation across three measured layer regions"></div><div class="chart-note">π₀/π₀.₅: L6, L13, L18; OpenVLA: L6, L15, L32. Best evaluated visual layers.</div></div>
-          <div class="global-side"><span class="micro" id="global-metric-label">Progress estimation · VOC₀</span><h4>Against reward estimators</h4><div id="global-chart" class="chart-canvas" role="img" aria-label="Temporal ordering scores for PIVOT and baselines"></div><p class="chart-note">360 trajectories · 45 task–domain groups.</p></div>
-        </div>
-      </article>
-      <article class="evidence-panel local-evidence" id="local-results">
-        <div class="evidence-header"><div><span class="micro">02 / Local progress</span><h3>Fine-grained progress across state gains.</h3><p>Environment-defined gains · 200 events, 14 tasks.</p></div></div>
-        
-        <div class="matrix-scroll"><table class="local-matrix" id="local-matrix"><caption class="sr-only">Local gain pairwise accuracy by event category</caption><thead><tr><th scope="col">Scorer</th><th scope="col"><img class="event-column-image" src="assets/event-grasp.webp" alt="Grasp &amp; lift before and after" loading="lazy">Grasp &amp; lift<small>80 events</small></th><th scope="col"><img class="event-column-image" src="assets/event-surface.webp" alt="Surface placement before and after" loading="lazy">Surface placement<small>40 events</small></th><th scope="col"><img class="event-column-image" src="assets/event-container.webp" alt="Container entry before and after" loading="lazy">Container entry<small>40 events</small></th><th scope="col"><img class="event-column-image" src="assets/event-stack.webp" alt="Stacking before and after" loading="lazy">Stacking<small>40 events</small></th><th scope="col">Average</th></tr></thead><tbody></tbody></table></div>
-        <div class="mobile-local"><div class="local-event-selector" role="group" aria-label="Choose a local progress event"><button class="seg active" data-event="0" aria-pressed="true">Grasp &amp; lift</button><button class="seg" data-event="1" aria-pressed="false">Surface</button><button class="seg" data-event="2" aria-pressed="false">Container</button><button class="seg" data-event="3" aria-pressed="false">Stacking</button></div><img id="mobile-event-image" src="assets/event-grasp.webp" alt="Grasp and lift before and after"><p id="mobile-event-title">Grasp and lift · 80 events</p><div id="mobile-local-chart" class="chart-canvas" role="img" aria-label="Local accuracy by scorer"></div></div>
-        <div class="evidence-note"><strong>87.4%</strong><span>Post-event vs. pre-event ranking. Eight dependent pairs per event; equal event weight.</span></div>
-      </article>
-      <article class="evidence-panel" id="action-results">
-        <div class="evidence-header"><div><span class="micro">03 / Action selection</span><h3>Higher success with the same policy.</h3><p>Frozen actor · five-control candidate previews.</p></div></div>
-        <div class="action-plots">
-          <div><h4>LIBERO <span>1,200 episodes · 40 tasks</span></h4><div id="action-libero" class="chart-canvas" role="img" aria-label="LIBERO average success by selector"></div></div>
-          <div><h4>LIBERO-PRO <span>400 episodes · 8 position-swap tasks</span></h4><div id="action-pro" class="chart-canvas" role="img" aria-label="LIBERO-PRO overall success by selector"></div></div>
-        </div>
-        <div class="evidence-note"><strong>+15.5 pp</strong><span>LIBERO-PRO gain over random selection.</span></div>
-      </article>
-      <article class="evidence-panel" id="bc-results">
-        <div class="evidence-header"><div><span class="micro">04 / Policy learning</span><h3>Better reward-weighted behavior cloning.</h3><p>Six LIBERO Long tasks · three seeds.</p></div></div>
-        <div class="bc-evidence">
-          <div><h4>Overall success across training seeds</h4><div id="bc-seeds" class="chart-canvas" role="img" aria-label="Behavior cloning success rates per training seed with means and sample standard deviations"></div><p class="chart-note">Dots: seeds · diamond and line: mean ± SD.</p></div>
-          <div><h4>Six task outcomes</h4><div id="bc-task-chart" class="chart-canvas" role="img" aria-label="Per-task behavior cloning success rates"></div><p class="chart-note">Per-task means; Uniform BC leads on two mugs.</p></div>
-        </div>
-        <div class="evidence-note"><strong>43.1%</strong><span>PIVOT-weighted BC mean success (±7.6% SD). No online scoring.</span></div>
-      </article>
-    </section>
-
-    <section class="section tinted" id="demos">
-      <div class="shell">
-        <div class="section-heading">
-          <div class="section-number">04 <span>/</span> Demonstrations</div>
-          <h2>See the progress<br class="desktop-break"> behind the motion.</h2>
-          <p>Recorded examples · real world and simulation.</p>
-        </div>
-        <div class="demo-heading"><span class="section-kicker">A / Local progress</span><h3>Grasp loss and recovery</h3></div>
-        <div class="paired-controls"><button type="button" class="playback-button pair-play" data-pair="grasp-pair" aria-pressed="false"><span class="play-icon" aria-hidden="true">▶</span><span class="play-text">Play both</span></button><span>Independent recordings · start together</span></div>
-        <div class="video-grid" id="grasp-pair">
-          <article class="video-card"><div class="video-label"><span class="mini-dot red"></span> A · Recovery and success</div><video controls muted playsinline preload="none" poster="assets/grasp-held.jpg" src="assets/grasp-held.mp4" aria-label="Recovery and successful rollout"></video></article>
-          <article class="video-card"><div class="video-label"><span class="mini-dot teal"></span> B · Loss without recovery</div><video controls muted playsinline preload="none" poster="assets/grasp-lost.jpg" src="assets/grasp-lost.mp4" aria-label="Rollout with grasp loss without recovery"></video></article>
-        </div>
-        <div class="demo-heading spaced"><span class="section-kicker">B / Cross-domain examples</span><h3>New appearances, related tasks</h3><p>OXE examples · model-estimated reference locations.</p></div>
-        <div class="paired-controls"><button type="button" class="playback-button pair-play" data-pair="domain-pair" aria-pressed="false"><span class="play-icon" aria-hidden="true">▶</span><span class="play-text">Play both</span></button><span>Independent recordings · start together</span></div>
-        <div class="video-grid" id="domain-pair">
+</div><div class="screening-panel" id="screening-1" aria-label="Cross-domain reference"><div class="paired-controls"><button type="button" class="playback-button pair-play" data-pair="domain-pair" aria-pressed="false"><span class="play-icon" aria-hidden="true">▶</span><span class="play-text">Play both</span></button><span>Independent recordings · start together</span></div><div class="video-grid" id="domain-pair">
           <article class="video-card"><div class="video-label">Hydra <span class="arrow">→</span> VIOLA</div><video controls muted playsinline preload="none" poster="assets/cross-coffee.jpg" src="assets/cross-coffee.mp4" aria-label="Cross-domain coffee task"></video><p>Insert a coffee pod and close the lid.</p></article>
           <article class="video-card"><div class="video-label">Jaco <span class="arrow">→</span> Berkeley</div><video controls muted playsinline preload="none" poster="assets/cross-cup.jpg" src="assets/cross-cup.mp4" aria-label="Cross-domain cup-placement task"></video><p>Move a held cup into a receptacle.</p></article>
         </div>
-        <div class="demo-heading spaced"><span class="section-kicker">C / Policy learning</span><h3>Progress through partial completion</h3><p>Six BC tasks · success and incomplete rollouts, original score scales.</p></div>
-        <div class="gallery-layout">
+</div><div class="screening-panel" id="screening-2" aria-label="Policy learning"><div class="gallery-layout">
           <div class="gallery-menu" role="group" aria-label="Choose behavior cloning task">
             <button class="gallery-button active" data-case="00" aria-pressed="true">Place both cans</button>
             <button class="gallery-button" data-case="02" aria-pressed="false">Stove and moka pot</button>
@@ -228,19 +147,98 @@
             <button class="gallery-button" data-case="09" aria-pressed="false">Mug in microwave</button>
           </div>
           <figure class="figure-card gallery-figure"><img id="gallery-image" src="assets/case-00.webp" alt="Progress traces for success and incomplete placement of both cans" width="1600" height="1940" loading="lazy"><figcaption><span class="figure-index">Case study</span><span id="gallery-caption">Place both cans in the basket. The incomplete rollout places the soup can but never places the tomato sauce.</span></figcaption></figure>
+        </div></div></div></section>
+    <section class="section tinted" id="method">
+      <div class="shell">
+        <div class="section-heading">
+          <div class="section-number">Method</div>
+          <h2>Measuring progress from one demonstration</h2>
+          <p>PIVOT estimates where the robot is in the demonstration and adjusts the score by how closely its observation matches the reference.</p>
+        </div>
+        <div class="matching-panel">
+          <div class="matching-top"><div><span class="micro">Open X-Embodiment · π₀.₅</span><h3>Place the blue cup into the brown cup</h3></div></div>
+          <div class="matching-body">
+            <div class="matching-frames">
+              <figure><span class="micro">Current observation</span><div id="match-query" class="sprite-frame" role="img" aria-label="Query observation"></div><figcaption id="match-query-caption">Query frame</figcaption></figure>
+              <figure><span class="micro">Strongest reference match</span><div id="match-reference" class="sprite-frame" role="img" aria-label="Strongest matching reference observation"></div><figcaption id="match-reference-caption">Reference frame</figcaption></figure>
+            </div>
+            <div class="match-readout">
+              <div class="score-flow">
+                <div><span>Phase position</span><strong id="phase-number">—</strong></div>
+                <b>+</b><div><span>Match correction</span><strong id="correction-number">—</strong></div>
+                <div class="flow-output"><span>PIVOT progress</span><strong id="progress-number">—</strong><small>Raw, unclipped score</small></div>
+              </div>
+              <div class="timeline-control"><label for="match-slider">Query trajectory <span id="match-count"></span></label><div class="playback-row"><button class="playback-button" id="match-play" type="button" aria-pressed="false" disabled><span class="play-icon" aria-hidden="true">▶</span><span class="play-text">Play</span></button><input type="range" id="match-slider" min="0" max="23" value="14" step="1"></div></div>
+            </div>
+          </div>
+          <details class="evidence-detail" id="match-details">
+            <summary>Inspect the 24 reference matches</summary>
+            <div class="detail-body">
+              <div class="reference-rail" id="reference-rail" aria-label="Eight sampled reference observations"></div>
+              <div class="anchor-track" id="anchor-track" aria-hidden="true"></div>
+              <div class="matching-profile"><div class="profile-header"><h3>Match profile</h3><div class="view-toggle" role="group" aria-label="Matching profile"><button class="seg active" data-match-profile="weights" aria-pressed="true">Phase weights</button><button class="seg" data-match-profile="raw" aria-pressed="false">Raw matches</button></div></div><div id="match-chart" class="chart-canvas" role="img" aria-label="Matching profile across all 24 reference observations"></div><div class="profile-legend"><i class="legend-line teal"></i> <span id="profile-legend-text">Share of match weight (sums to 1)</span> <i class="legend-line red dashed"></i> Weighted phase</div></div>
+              <p class="chart-note">All 24 reference observations contribute. The model compares front and wrist views and estimates the strongest match.</p>
+            </div>
+          </details>
+          <details class="evidence-detail">
+            <summary>Method diagram and equation</summary>
+            <div class="detail-body">
+              <figure class="figure-card method-figure"><img src="assets/method.webp" alt="PIVOT calibrates phase and matching strength on a reference demonstration, then scores query observations using frozen VLA features." width="1600" height="665" loading="lazy"></figure>
+              <div class="equation-card"><div><span class="micro">Global progress</span><div class="equation"><i>G</i><sub>R</sub>(<i>z</i>) = <span class="eq-phase"><i>P</i><sub>R</sub>(<i>z</i>)</span> + <span class="eq-density"><i>s</i><sub>R</sub> log <i>D</i><sub>R</sub>(<i>z</i>)</span></div></div><div class="equation-key"><span><i class="mini-dot teal"></i> Phase position</span><span><i class="mini-dot red"></i> Calibrated matching strength</span></div></div>
+            </div>
+          </details>
         </div>
       </div>
     </section>
 
+    <section class="section shell" id="results">
+      <div class="section-heading">
+        <div class="section-number">Results</div>
+        <h2>Progress estimation and robot control</h2>
+      </div>
+      <div class="result-tabs" aria-label="Experimental results" role="tablist" hidden>
+        <button type="button" role="tab" id="tab-global" aria-controls="global-results">Global progress</button>
+        <button type="button" role="tab" id="tab-local" aria-controls="local-results">Local progress</button>
+        <button type="button" role="tab" id="tab-action" aria-controls="action-results">Action selection</button>
+        <button type="button" role="tab" id="tab-bc" aria-controls="bc-results">Policy learning</button>
+      </div>
+      <article class="evidence-panel" id="global-results">
+        <div class="result-layout">
+          <div class="result-lead"><span class="micro">Open X-Embodiment</span><h3>PIVOT scores highest on both temporal-ordering metrics.</h3><p>360 trajectories across 45 task–domain groups.</p></div>
+          <div class="result-figure"><div class="view-toggle" role="group" aria-label="Temporal ordering metric"><button class="seg active" data-metric="voc" aria-pressed="true">VOC₀</button><button class="seg" data-metric="kendall" aria-pressed="false">Kendall τb</button></div><span class="sr-only" id="global-metric-label">Progress estimation · VOC₀</span><div id="global-chart" class="chart-canvas" role="img" aria-label="Temporal ordering scores for PIVOT and baselines"></div></div>
+        </div>
+        <details class="evidence-detail"><summary>Compare early, middle and late model layers</summary><div class="detail-body"><div id="depth-chart" class="chart-canvas" role="img" aria-label="Temporal correlations at three measured layer depths"></div><p class="chart-note">Middle layers score highest for each VLA. The three layers are 6, 13 and 18 for π₀ and π₀.₅, and 6, 15 and 32 for OpenVLA.</p></div></details>
+      </article>
+      <article class="evidence-panel local-evidence" id="local-results">
+        <div class="result-lead"><span class="micro">LIBERO · 200 state gains · 14 tasks</span><h3>PIVOT detects local state gains with 87.4% pairwise accuracy.</h3><p>Each event contributes eight before-and-after comparisons and receives equal weight. Ties earn half credit.</p></div>
+        <div class="matrix-scroll"><table class="local-matrix" id="local-matrix"><caption class="sr-only">Local gain pairwise accuracy by event category</caption><thead><tr><th scope="col">Scorer</th><th scope="col"><img class="event-column-image" src="assets/event-grasp.webp" alt="Grasp &amp; lift before and after" loading="lazy">Grasp &amp; lift<small>80 events</small></th><th scope="col"><img class="event-column-image" src="assets/event-surface.webp" alt="Surface placement before and after" loading="lazy">Surface placement<small>40 events</small></th><th scope="col"><img class="event-column-image" src="assets/event-container.webp" alt="Container entry before and after" loading="lazy">Container entry<small>40 events</small></th><th scope="col"><img class="event-column-image" src="assets/event-stack.webp" alt="Stacking before and after" loading="lazy">Stacking<small>40 events</small></th><th scope="col">Average</th></tr></thead><tbody></tbody></table></div>
+        <div class="mobile-local"><div class="local-event-selector" role="group" aria-label="Choose a local progress event"><button class="seg active" data-event="0" aria-pressed="true">Grasp &amp; lift</button><button class="seg" data-event="1" aria-pressed="false">Surface</button><button class="seg" data-event="2" aria-pressed="false">Container</button><button class="seg" data-event="3" aria-pressed="false">Stacking</button></div><img id="mobile-event-image" src="assets/event-grasp.webp" alt="Grasp and lift before and after"><p id="mobile-event-title">Grasp and lift · 80 events</p><div id="mobile-local-chart" class="chart-canvas" role="img" aria-label="Local accuracy by scorer"></div></div>
+      </article>
+      <article class="evidence-panel" id="action-results">
+        <div class="result-layout">
+          <div class="result-lead"><span class="micro">LIBERO-PRO · 400 episodes · 8 position-swap tasks</span><h3>Action selection raises success from 49.3% to 64.8%.</h3><p>PIVOT scores five-control previews from the frozen policy. The baseline selects a candidate at random.</p></div>
+          <div class="result-figure"><div id="action-pro" class="chart-canvas" role="img" aria-label="LIBERO-PRO overall success by selector"></div></div>
+        </div>
+        <details class="evidence-detail"><summary>Compare selectors on LIBERO</summary><div class="detail-body"><div id="action-libero" class="chart-canvas" role="img" aria-label="LIBERO average success by selector"></div><p class="chart-note">1,200 episodes across 40 LIBERO tasks.</p></div></details>
+      </article>
+      <article class="evidence-panel" id="bc-results">
+        <div class="result-layout">
+          <div class="result-lead"><span class="micro">LIBERO Long · 6 tasks · 3 training seeds</span><h3>Progress-weighted behavior cloning reaches 43.1% mean success.</h3><p>Uniform weighting reaches 24.6%. The trained policy runs without online scoring.</p></div>
+          <div class="result-figure"><div id="bc-seeds" class="chart-canvas" role="img" aria-label="Behavior cloning success by seed with means and sample standard deviations"></div><p class="chart-note">Dots show seeds. Diamonds and whiskers show the mean and one sample standard deviation.</p></div>
+        </div>
+        <details class="evidence-detail"><summary>Compare all six tasks</summary><div class="detail-body"><div id="bc-task-chart" class="chart-canvas" role="img" aria-label="Per-task behavior cloning success rates"></div><p class="chart-note">PIVOT leads on five tasks. Uniform weighting leads on the two-mug task.</p></div></details>
+      </article>
+    </section>
+
     <section class="section shell closing">
-      <div class="section-number">05 <span>/</span> Resources</div>
+      <div class="section-number">Resources</div>
       <h2>Try PIVOT.</h2>
       <p>Run the estimator on real OXE features.</p>
       <div class="resource-grid">
         <a class="resource-card" href="https://github.com/Anda-he/PIVOT-CodeBase"><span class="micro">Implementation</span><h3>GitHub repository <span aria-hidden="true">↗</span></h3><p>Estimator, encoders and downstream applications.</p></a>
         <a class="resource-card" href="https://github.com/Anda-he/PIVOT-CodeBase#quick-start"><span class="micro">Quick start</span><h3>Run a CPU demo <span aria-hidden="true">↗</span></h3><p>Cached features · no checkpoint download.</p></a>
       </div>
-      <p class="credits">Data and environments: <a href="https://robotics-transformer-x.github.io/">Open X-Embodiment</a> (including the <a href="https://sites.google.com/view/berkeley-ur5/home">Berkeley UR5 demonstration dataset</a>) and <a href="https://github.com/Lifelong-Robot-Learning/LIBERO">LIBERO</a>. The examples are qualitative; the quantitative summaries above use the reported evaluation cohorts. <a href="https://github.com/Anda-he/PIVOT-Web/blob/main/assets/DATA_NOTES.md">Data and figure notes</a>.</p>
+      <p class="credits">Data and environments: <a href="https://robotics-transformer-x.github.io/">Open X-Embodiment</a> (including the <a href="https://sites.google.com/view/berkeley-ur5/home">Berkeley UR5 demonstration dataset</a>) and <a href="https://github.com/Lifelong-Robot-Learning/LIBERO">LIBERO</a>. <a href="https://github.com/Anda-he/PIVOT-Web/blob/main/assets/DATA_NOTES.md">Data and figure notes</a>.</p>
     </section>
   </main>
   <footer><div class="shell footer-inner"><a href="#top" class="brand">PIVOT<span class="brand-dot">.</span></a><span>ANDA HE · Haojian Huang</span><a href="#top">Back to top ↑</a></div></footer>
