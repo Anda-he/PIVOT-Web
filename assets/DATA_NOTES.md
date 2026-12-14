@@ -21,4 +21,11 @@ The one-pass method preview uses all 114 front-camera frames from the released O
 
 The cross-platform carousel uses the archived VIOLA coffee and Berkeley cup test recordings. At each original score time, the small image shows the maximum-weight node among the 24 Hydra or Jaco reference observations, respectively. The chart and meter use raw PIVOT scores on the labeled scale for each clip. The meter represents score position within that scale, not task completion percentage.
 
-Four additional full OXE queries are shown in the deck. The reference and test identifiers are respectively RT-1 cell 038 query 01 → Jaco cell 089 query 04 (orange), Jaco cell 089 query 07 → RT-1 cell 038 query 06 (reverse orange), UCSD cell 112 query 06 → Jaco cell 157 query 03 (bowl into cabinet/oven), and RT-1 cell 018 query 03 → Jaco cell 081 query 03 (apple). Each uses a single 24-observation reference, front-only input on both robots, and the frozen base π₀.₅ layer-13 estimator. The reference image and score advance at the recorded query samples. All four are qualitative selections.
+Four additional full OXE queries are shown in the deck. The reference and test identifiers are respectively Jaco cell 098 query_04 → UCSD cell 115 ref_01 (sink placement), Jaco cell 089 query 07 → RT-1 cell 038 query 06 (reverse orange), UCSD cell 112 query 06 → Jaco cell 157 query 03 (bowl into cabinet/oven), and RT-1 cell 018 query 03 → Jaco cell 081 query 03 (apple). Each uses a single 24-observation reference, front-only input on both robots, and the frozen base π₀.₅ layer-13 estimator. The reference image and score advance at the recorded query samples. All four are qualitative selections.
+
+The four state-gain clips replay contiguous original LIBERO demonstration states at 12 frames per second for inspection. The cameras were checked against the scored observations. Each readout turns on at the certified state change. Grasp and lift uses bilateral grasp, lift and loss of the original support. Surface placement and stacking require target contact and release. Entry marks the bowl entering the cabinet.
+
+- grasp_lift__gain__libero_goal_task01__demo_11__strict_gain200, states 11–67, transition at 47.
+- support_place__gain__libero_10_task06__demo_11__strict_gain200, states 109–165, transition at 145.
+- contain_place__gain__libero_10_task03__demo_35__certified_entry, states 107–163, transition at 143.
+- stack__gain__libero_90_task63__demo_10__strict_gain200, states 91–147, transition at 127.

@@ -117,3 +117,18 @@
  #action-pro.chart-shown .result-number,#bc-task-chart.chart-shown .result-number{animation-delay:var(--label-delay)}
  #bc-seeds.chart-awaiting:not(.chart-shown) .bc-column,#bc-seeds.chart-awaiting:not(.chart-shown) .bc-tip{opacity:0}
 }
+
+.gain-gallery{margin:24px 0 28px}
+.gain-gallery-head{display:flex;justify-content:space-between;align-items:center;min-height:34px;margin-bottom:10px;font-size:13px;color:#465e5b}
+.gain-gallery-head b{margin-left:5px;color:#205649;font-variant-numeric:tabular-nums}
+.gain-play{padding:4px 11px;border:1px solid #9aada7;border-radius:18px;background:transparent;color:#25483f;cursor:pointer;font:inherit}
+.gain-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1.5vw,22px)}
+.gain-card{min-width:0;margin:0}
+.gain-frame{border-radius:9px;overflow:hidden;background:#182922}
+.gain-frame video{display:block;width:100%;aspect-ratio:1;object-fit:contain}
+#local-results .gain-card figcaption{display:block;padding:9px 0}
+#local-results .gain-card h4{font-size:clamp(14px,1.2vw,19px);line-height:1.2;color:#233e37;margin:0 0 5px}
+.gain-truth{display:flex;align-items:center;justify-content:space-between;gap:4px;color:#536560;font-size:clamp(11px,1vw,14px)}
+.gain-truth output{display:inline-grid;place-items:center;min-width:24px;height:21px;border-radius:5px;background:#e2e7e5;color:#455750;font-weight:bold;font-variant-numeric:tabular-nums}
+.gain-card[data-gained=true] output{color:#f4fff8;background:#31715b}
+@media(max-width:680px){.gain-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}.gain-gallery{margin:18px 0}}

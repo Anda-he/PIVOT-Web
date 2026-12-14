@@ -1,6 +1,6 @@
 // Play independent examples side by side on request; ordinary video playback
 // still stops other videos. No automatic audio or background playback.
-const videos=[...document.querySelectorAll('video')];
+const videos=[...document.querySelectorAll('video:not(.gain-film)')];
 let paired=null;
 function setPair(button,on){
   button.setAttribute('aria-pressed',String(on));

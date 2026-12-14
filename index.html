@@ -13,12 +13,12 @@
   <link rel="stylesheet" href="style.css?v=11">
   <link rel="stylesheet" href="hero-presentation.css?v=byline">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <script src="script.js?v=oxe-six" defer></script>
+  <script src="script.js?v=local-films" defer></script>
   <script src="visuals.js?v=grasp-pair" defer></script>
   <script src="motion.js?v=pro" defer></script>
-  <link rel="stylesheet" href="evidence-presentation.css?v=red-reveal">
-  <link rel="stylesheet" href="screening.css?v=film-deck">
-  <script defer src="screening.js?v=film-deck"></script>
+  <link rel="stylesheet" href="evidence-presentation.css?v=local-films">
+  <link rel="stylesheet" href="screening.css?v=grasp-traces">
+  <script defer src="screening.js?v=gain-films"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -104,18 +104,19 @@
       <div class="screening-heading"><h2>Watch PIVOT in action</h2></div>
       <div class="screening-panel" id="screening-0" aria-label="Grasp loss and recovery">
         <h3>Grasp loss and recovery</h3>
-        <p class="screening-caption">PIVOT tracks local progress when the grasp slips and when the robot regains it.</p>
-        <div class="paired-controls"><button type="button" class="playback-button pair-play" data-pair="grasp-pair" aria-pressed="false"><span class="play-icon" aria-hidden="true">▶</span><span class="play-text">Play both</span></button><span>Two rollouts, shown on the same time and progress scales.</span></div>
+        <p class="screening-caption">Watch the mug slip from the gripper. PIVOT’s score drops in both rollouts. In one, the robot grasps the mug again.</p>
+        <div class="paired-controls"><button type="button" class="playback-button pair-play" data-pair="grasp-pair" aria-pressed="false"><span class="play-icon" aria-hidden="true">▶</span><span class="play-text">Play both</span></button></div>
         <div class="video-grid" id="grasp-pair">
           <article class="video-card grasp-case">
-            <div class="grasp-camera"><h4>Recovery and success</h4><video controls muted playsinline preload="none" poster="assets/grasp-held-cameras.jpg" src="assets/grasp-held-cameras.mp4" aria-label="Recovery and success"></video></div>
-            <div class="clip-score" data-clip="success"><svg viewBox="0 0 300 284" role="img" aria-label="PIVOT progress over time for this rollout"></svg></div>
+            <div class="grasp-camera"><h4>The mug slips away</h4><div class="grasp-footage"><video controls muted playsinline preload="none" poster="assets/grasp-lost-cameras.jpg" src="assets/grasp-lost-cameras.mp4" aria-label="Loss without recovery"></video><span class="camera-event" hidden></span></div></div>
+            <div class="clip-score" data-clip="failure"><svg viewBox="0 0 300 284" role="img" aria-label="PIVOT and TOPReward progress, aligned to the recorded grasp events"></svg><button type="button" class="replay-slip" hidden aria-label="Replay the grasp loss in the failure rollout">↺ &nbsp;Replay the slip <small>3.35 s</small></button></div>
           </article>
           <article class="video-card grasp-case">
-            <div class="grasp-camera"><h4>Loss without recovery</h4><video controls muted playsinline preload="none" poster="assets/grasp-lost-cameras.jpg" src="assets/grasp-lost-cameras.mp4" aria-label="Loss without recovery"></video></div>
-            <div class="clip-score" data-clip="failure"><svg viewBox="0 0 300 284" role="img" aria-label="PIVOT progress over time for this rollout"></svg></div>
+            <div class="grasp-camera"><h4>The robot recovers the mug</h4><div class="grasp-footage"><video controls muted playsinline preload="none" poster="assets/grasp-held-cameras.jpg" src="assets/grasp-held-cameras.mp4" aria-label="Recovery and success"></video><span class="camera-event" hidden></span></div></div>
+            <div class="clip-score" data-clip="success"><svg viewBox="0 0 300 284" role="img" aria-label="PIVOT and TOPReward progress, aligned to the recorded grasp events"></svg><button type="button" class="replay-slip" hidden aria-label="Replay the grasp loss in the success rollout">↺ &nbsp;Replay the slip <small>3.90 s</small></button></div>
           </article>
         </div>
+        <p class="trace-note">Scores are scaled per method across both rollouts. Markers follow the recorded grasp events.</p>
       </div>
     </div></section>
 
@@ -126,7 +127,7 @@
       </header>
       <div class="domain-carousel">
         <div class="domain-viewport" id="domain-pair" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Cross-platform examples">
-          <article class="domain-slide" data-domain="coffee" aria-label="Insert a coffee pod, Hydra to VIOLA" style="--poster:url('assets/domain/coffee.jpg')">
+          <article class="domain-slide" data-domain="coffee" aria-label="Insert a coffee pod, Hydra to VIOLA">
             <div class="domain-stage">
               <div class="domain-camera">
                 <video controls muted playsinline preload="none" poster="assets/domain/coffee.jpg" src="assets/domain/coffee.mp4" aria-label="VIOLA test rollout, Insert a coffee pod"></video>
@@ -144,7 +145,7 @@
             </div>
             <button class="domain-pick" type="button" aria-label="Show Insert a coffee pod, Hydra to VIOLA" tabindex="-1"></button>
           </article>
-          <article class="domain-slide" data-domain="orange-reverse" aria-label="Pick an orange from a bowl, Jaco to RT-1" style="--poster:url('assets/domain/orange-reverse.jpg')">
+          <article class="domain-slide" data-domain="orange-reverse" aria-label="Pick an orange from a bowl, Jaco to RT-1">
             <div class="domain-stage">
               <div class="domain-camera">
                 <video controls muted playsinline preload="none" poster="assets/domain/orange-reverse.jpg" src="assets/domain/orange-reverse.mp4" aria-label="RT-1 test rollout, Pick an orange from a bowl"></video>
@@ -162,7 +163,7 @@
             </div>
             <button class="domain-pick" type="button" aria-label="Show Pick an orange from a bowl, Jaco to RT-1" tabindex="-1"></button>
           </article>
-          <article class="domain-slide" data-domain="bowl" aria-label="Place a bowl in a compartment, UCSD to Jaco" style="--poster:url('assets/domain/bowl.jpg')">
+          <article class="domain-slide" data-domain="bowl" aria-label="Place a bowl in a compartment, UCSD to Jaco">
             <div class="domain-stage">
               <div class="domain-camera">
                 <video controls muted playsinline preload="none" poster="assets/domain/bowl.jpg" src="assets/domain/bowl.mp4" aria-label="Jaco test rollout, Place a bowl in a compartment"></video>
@@ -180,7 +181,7 @@
             </div>
             <button class="domain-pick" type="button" aria-label="Show Place a bowl in a compartment, UCSD to Jaco" tabindex="-1"></button>
           </article>
-          <article class="domain-slide" data-domain="cup" aria-label="Place a cup, Jaco to Berkeley" style="--poster:url('assets/domain/cup.jpg')">
+          <article class="domain-slide" data-domain="cup" aria-label="Place a cup, Jaco to Berkeley">
             <div class="domain-stage">
               <div class="domain-camera">
                 <video controls muted playsinline preload="none" poster="assets/domain/cup.jpg" src="assets/domain/cup.mp4" aria-label="Berkeley test rollout, Place a cup"></video>
@@ -198,7 +199,25 @@
             </div>
             <button class="domain-pick" type="button" aria-label="Show Place a cup, Jaco to Berkeley" tabindex="-1"></button>
           </article>
-          <article class="domain-slide" data-domain="apple" aria-label="Pick up an apple, RT-1 to Jaco" style="--poster:url('assets/domain/apple.jpg')">
+          <article class="domain-slide" data-domain="sink" aria-label="Place the box in the sink, Jaco to UCSD">
+            <div class="domain-stage">
+              <div class="domain-camera">
+                <video controls muted playsinline preload="none" poster="assets/domain/sink.jpg" src="assets/domain/sink.mp4" aria-label="UCSD test rollout, Place the box in the sink"></video>
+                <div class="domain-title"><span>Test rollout · UCSD</span><h4>Place the box in the sink</h4></div>
+              </div>
+              <div class="domain-side">
+                <figure class="domain-reference"><figcaption>Reference match <b>Jaco</b></figcaption>
+                  <div class="domain-anchor" style="--atlas:url('assets/domain/sink-ref.webp');--ratio:1/1" role="img" aria-label="Matched Jaco reference frame"></div>
+                </figure>
+                <figure class="domain-score"><figcaption>PIVOT progress <output aria-live="off">—</output></figcaption>
+                  <div class="domain-meter" aria-hidden="true"><i></i></div>
+                  <svg viewBox="0 0 250 145" role="img" aria-label="Measured PIVOT score over time for the UCSD rollout"></svg>
+                </figure>
+              </div>
+            </div>
+            <button class="domain-pick" type="button" aria-label="Show Place the box in the sink, Jaco to UCSD" tabindex="-1"></button>
+          </article>
+          <article class="domain-slide" data-domain="apple" aria-label="Pick up an apple, RT-1 to Jaco">
             <div class="domain-stage">
               <div class="domain-camera">
                 <video controls muted playsinline preload="none" poster="assets/domain/apple.jpg" src="assets/domain/apple.mp4" aria-label="Jaco test rollout, Pick up an apple"></video>
@@ -215,24 +234,6 @@
               </div>
             </div>
             <button class="domain-pick" type="button" aria-label="Show Pick up an apple, RT-1 to Jaco" tabindex="-1"></button>
-          </article>
-          <article class="domain-slide" data-domain="orange" aria-label="Pick up an orange, RT-1 to Jaco" style="--poster:url('assets/domain/orange.jpg')">
-            <div class="domain-stage">
-              <div class="domain-camera">
-                <video controls muted playsinline preload="none" poster="assets/domain/orange.jpg" src="assets/domain/orange.mp4" aria-label="Jaco test rollout, Pick up an orange"></video>
-                <div class="domain-title"><span>Test rollout · Jaco</span><h4>Pick up an orange</h4></div>
-              </div>
-              <div class="domain-side">
-                <figure class="domain-reference"><figcaption>Reference match <b>RT-1</b></figcaption>
-                  <div class="domain-anchor" style="--atlas:url('assets/domain/orange-ref.webp');--ratio:5/4" role="img" aria-label="Matched RT-1 reference frame"></div>
-                </figure>
-                <figure class="domain-score"><figcaption>PIVOT progress <output aria-live="off">—</output></figcaption>
-                  <div class="domain-meter" aria-hidden="true"><i></i></div>
-                  <svg viewBox="0 0 250 145" role="img" aria-label="Measured PIVOT score over time for the Jaco rollout"></svg>
-                </figure>
-              </div>
-            </div>
-            <button class="domain-pick" type="button" aria-label="Show Pick up an orange, RT-1 to Jaco" tabindex="-1"></button>
           </article>
         </div>
         <div class="domain-dots" role="group" aria-label="Choose a rollout"></div>
@@ -294,7 +295,28 @@
       </article>
       <article class="evidence-panel local-evidence" id="local-results">
         <div class="result-lead"><span class="micro">LIBERO · 200 state gains · 14 tasks</span><h3>PIVOT detects local state gains with 87.4% pairwise accuracy.</h3><p>Each event contributes eight before-and-after comparisons and receives equal weight. Ties earn half credit.</p></div>
-        <div class="matrix-scroll"><table class="local-matrix" id="local-matrix"><caption class="sr-only">Local gain pairwise accuracy by event category</caption><thead><tr><th scope="col">Scorer</th><th scope="col">Average</th><th scope="col"><img class="event-column-image" src="assets/event-grasp.webp" alt="Grasp &amp; lift before and after" loading="lazy">Grasp &amp; lift<small>80 events</small></th><th scope="col"><img class="event-column-image" src="assets/event-surface.webp" alt="Surface placement before and after" loading="lazy">Surface placement<small>40 events</small></th><th scope="col"><img class="event-column-image" src="assets/event-container.webp" alt="Container entry before and after" loading="lazy">Container entry<small>40 events</small></th><th scope="col"><img class="event-column-image" src="assets/event-stack.webp" alt="Stacking before and after" loading="lazy">Stacking<small>40 events</small></th></tr></thead><tbody></tbody></table></div>
+        <div class="gain-gallery" aria-label="Four local state transitions">
+          <div class="gain-gallery-head"><span>Environment state <b>0 → 1</b></span><button type="button" class="gain-play" hidden>Play clips</button></div>
+          <div class="gain-grid">
+            <figure class="gain-card" data-onset="3.00000000">
+              <div class="gain-frame"><video class="gain-film" controls muted loop playsinline preload="none" poster="assets/local-gains/lift.jpg" src="assets/local-gains/lift.mp4" aria-label="Bowl lifted in a recorded LIBERO demonstration"></video></div>
+              <figcaption><h4>Grasp &amp; lift</h4><div class="gain-truth"><span>Bowl lifted</span><output aria-live="off">0</output></div></figcaption>
+            </figure>
+            <figure class="gain-card" data-onset="3.00000000">
+              <div class="gain-frame"><video class="gain-film" controls muted loop playsinline preload="none" poster="assets/local-gains/surface.jpg" src="assets/local-gains/surface.mp4" aria-label="Mug on plate in a recorded LIBERO demonstration"></video></div>
+              <figcaption><h4>Surface placement</h4><div class="gain-truth"><span>Mug on plate</span><output aria-live="off">0</output></div></figcaption>
+            </figure>
+            <figure class="gain-card" data-onset="3.00000000">
+              <div class="gain-frame"><video class="gain-film" controls muted loop playsinline preload="none" poster="assets/local-gains/entry.jpg" src="assets/local-gains/entry.mp4" aria-label="Bowl in cabinet in a recorded LIBERO demonstration"></video></div>
+              <figcaption><h4>Container entry</h4><div class="gain-truth"><span>Bowl in cabinet</span><output aria-live="off">0</output></div></figcaption>
+            </figure>
+            <figure class="gain-card" data-onset="3.00000000">
+              <div class="gain-frame"><video class="gain-film" controls muted loop playsinline preload="none" poster="assets/local-gains/stack.jpg" src="assets/local-gains/stack.mp4" aria-label="Bowls stacked in a recorded LIBERO demonstration"></video></div>
+              <figcaption><h4>Stacking</h4><div class="gain-truth"><span>Bowls stacked</span><output aria-live="off">0</output></div></figcaption>
+            </figure>
+          </div>
+        </div>
+        <div class="matrix-scroll"><table class="local-matrix" id="local-matrix"><caption class="sr-only">Local gain pairwise accuracy by event category</caption><thead><tr><th scope="col">Scorer</th><th scope="col">Average</th><th scope="col">Grasp &amp; lift<small>80 events</small></th><th scope="col">Surface placement<small>40 events</small></th><th scope="col">Container entry<small>40 events</small></th><th scope="col">Stacking<small>40 events</small></th></tr></thead><tbody></tbody></table></div>
       </article>
       <article class="evidence-panel" id="action-results">
         <div class="result-layout">

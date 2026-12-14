@@ -10,33 +10,84 @@ async function connectProgressTraces() {
   const response = await fetch('assets/timeline.json');
   if (!response.ok) throw Error('Progress data unavailable');
   const {fps, cases} = await response.json();
-  const lastStep = Math.max(...Object.values(cases).map(rollout => rollout.terminal));
-  const x = step => 34 + 250 * step / lastStep;
-  const y = score => 244 - 221 * score;
+  const x0 = 33, x1 = 285, yTop = 34, yBase = 241;
+  const y = score => yBase - (yBase - yTop) * score;
   for (const chart of document.querySelectorAll('[data-clip]')) {
     const video = chart.closest('article').querySelector('video');
     const svg = chart.querySelector('svg');
-    const samples = cases[chart.dataset.clip].scores.pivot;
-    addMark(svg, 'text', {x: 34, y: 13}, 'PIVOT progress');
-    for (const score of [0, 0.5, 1]) {
-      addMark(svg, 'line', {x1: 34, y1: y(score), x2: 284, y2: y(score)});
-      addMark(svg, 'text', {x: 25, y: y(score) + 4, 'text-anchor': 'end'}, score);
+    const rollout = cases[chart.dataset.clip];
+    const eventCaption = video.parentElement.querySelector('.camera-event');
+    const loss = rollout.keyEvents.find(e => e.label === 'Grasp lost');
+    const events = rollout.keyEvents.filter(e => e.label.startsWith('Grasp'));
+    const span = 8 * fps;
+    const clipId = 'plot-' + chart.dataset.clip;
+    const clip = addMark(addMark(svg, 'defs', {}), 'clipPath', {id:clipId});
+    addMark(clip, 'rect', {x:x0, y:yTop-4, width:x1-x0, height:yBase-yTop+8});
+    addMark(svg, 'text', {x:x0, y:12}, 'Progress score');
+    for (const [name,offset,color] of [['PIVOT',135,'#f0a684'],['TOPReward',205,'#93c6d1']]) {
+      const swatch=addMark(svg,'line',{x1:offset,x2:offset+14,y1:9,y2:9});
+      swatch.style.stroke=color;
+      swatch.style.strokeWidth='2.3';
+      if(name==='TOPReward') swatch.style.strokeDasharray='4 2';
+      addMark(svg,'text',{x:offset+18,y:12},name);
     }
-    addMark(svg, 'line', {x1: 34, y1: 23, x2: 34, y2: 244});
-    for (const sec of [0, 10, 20, lastStep / fps]) {
-      addMark(svg, 'text', {x: x(sec * fps), y: 260, 'text-anchor': 'middle'}, sec);
+    for (const value of [0, .5, 1]) {
+      addMark(svg, 'line', {x1:x0, x2:x1, y1:y(value), y2:y(value)});
+      addMark(svg, 'text', {x:x0-6, y:y(value)+4, 'text-anchor':'end'}, value);
     }
-    addMark(svg, 'text', {x: 159, y: 279, 'text-anchor': 'middle'}, 'Time (s)');
-    addMark(svg, 'polyline', {points: samples.map(([step, score]) => x(step) + ',' + y(score)).join(' ')});
-    const cursor = addMark(svg, 'circle', {r: 4});
+    const ticks = Array.from({length:5}, () => addMark(svg, 'text', {y:259,'text-anchor':'middle'}));
+    addMark(svg, 'text', {x:(x0+x1)/2, y:279,'text-anchor':'middle'}, 'Time (s)');
+    const markers = events.map(e => {
+      const group = addMark(svg, 'g', {class:'trace-event ' + (e===loss?'lost':'restored')});
+      addMark(group, 'line', {x1:0,x2:0,y1:yTop,y2:yBase});
+      addMark(group, 'text', {x:0,y:yTop-8,'text-anchor':'middle'}, e===loss?'Slip':'Regrasp');
+      return {event:e, group};
+    });
+    const plot = addMark(svg,'g',{'clip-path':'url(#'+clipId+')'});
+    const methods = ['topreward','pivot'].map(method => {
+      const group = addMark(plot, 'g', {class:'method-'+method});
+      return {samples:rollout.scores[method],line:addMark(group,'polyline',{}),dot:addMark(group,'circle',{r:3.7})};
+    });
+    let previousStart = -1;
     function update() {
       const step = video.currentTime * fps;
-      const i = Math.max(0, samples.findLastIndex(sample => sample[0] <= step));
-      cursor.setAttribute('cx', x(samples[i][0]));
-      cursor.setAttribute('cy', y(samples[i][1]));
+      const start = Math.min(Math.max(0,rollout.terminal-span), Math.max(0, Math.floor(step/fps-7)*fps));
+      const x = t => x0 + (x1-x0)*(t-start)/span;
+      if (start !== previousStart) {
+        ticks.forEach((label,i) => {
+          label.setAttribute('x',x(start+i*span/4));
+          label.textContent = (start+i*span/4)/fps;
+        });
+        for (const {event,group} of markers) {
+          const inside = event.control>=start && event.control<=start+span;
+          group.setAttribute('visibility',inside?'visible':'hidden');
+          if (inside) group.setAttribute('transform','translate('+x(event.control)+' 0)');
+        }
+        methods.forEach(m => m.line.setAttribute('points',m.samples.map(([t,v])=>x(t)+','+y(v)).join(' ')));
+        previousStart = start;
+      }
+      for (const m of methods) {
+        const sample = m.samples.findLast(([t])=>t<=step+1e-5) || m.samples[0];
+        m.dot.setAttribute('cx',x(sample[0]));
+        m.dot.setAttribute('cy',y(sample[1]));
+      }
+      const currentEvent = events.find(e=>step>=e.control && step<e.control+fps*1.3);
+      eventCaption.hidden = !currentEvent;
+      if (currentEvent) {
+        eventCaption.textContent = currentEvent===loss ? 'Grasp lost' : 'Grasp restored';
+        eventCaption.classList.toggle('restored',currentEvent!==loss);
+      }
+      chart.classList.toggle('at-slip',currentEvent===loss);
     }
-    video.addEventListener('timeupdate', update);
-    video.addEventListener('seeked', update);
+    video.addEventListener('timeupdate',update);
+    video.addEventListener('seeked',update);
+    const replay = chart.querySelector('.replay-slip');
+    replay.hidden = false;
+    replay.addEventListener('click',() => {
+      stopPair();
+      video.currentTime = Math.max(0,loss.control/fps-1.25);
+      video.play().catch(()=>{});
+    });
     update();
   }
 }
@@ -179,10 +230,51 @@ function connectDomainGallery() {
       }
     }, {threshold:[0,.5]}).observe(rail);
   }
-  fetch('assets/domain/matches.json?v=six').then(response => {
+  fetch('assets/domain/matches.json?v=sink-rollout').then(response => {
     if (!response.ok) throw Error('Match data unavailable');
     return response.json();
   }).then(data => slides.forEach(slide => connectDomainScore(slide, data[slide.dataset.domain].samples)))
     .catch(() => slides.forEach(slide => { slide.querySelector('.domain-side').hidden = true; }));
 }
 connectDomainGallery();
+
+function connectGainFilms() {
+  const gallery=document.querySelector('.gain-gallery');
+  if (!gallery) return;
+  const clips=[...gallery.querySelectorAll('.gain-film')];
+  const button=gallery.querySelector('.gain-play');
+  let enabled=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let visible=false;
+  function sync() {
+    const play=enabled && visible && !document.hidden;
+    button.textContent=enabled?'Pause clips':'Play clips';
+    for (const video of clips) {
+      if (play) video.play().catch(()=>{video.controls=true;});
+      else video.pause();
+    }
+  }
+  for (const video of clips) {
+    const card=video.closest('.gain-card');
+    const onset=Number(card.dataset.onset);
+    const output=card.querySelector('output');
+    video.controls=false;
+    function show(time) {
+      const gained=time+1e-6>=onset;
+      if (card.dataset.gained!==String(gained)) {
+        card.dataset.gained=String(gained);
+        output.textContent=gained?'1':'0';
+      }
+    }
+    if ('requestVideoFrameCallback' in video) {
+      const frame=(_,meta)=>{show(meta.mediaTime);video.requestVideoFrameCallback(frame);};
+      video.requestVideoFrameCallback(frame);
+    } else video.addEventListener('timeupdate',()=>show(video.currentTime));
+    video.addEventListener('seeked',()=>show(video.currentTime));
+    show(0);
+  }
+  button.hidden=false;
+  button.addEventListener('click',()=>{enabled=!enabled;sync();});
+  document.addEventListener('visibilitychange',sync);
+  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync();}).observe(gallery);
+}
+connectGainFilms();
