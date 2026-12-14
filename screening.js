@@ -93,75 +93,93 @@ function connectDomainScore(slide, samples) {
 function connectDomainGallery() {
   const rail = document.querySelector('#domain-pair');
   const slides = [...rail.querySelectorAll('.domain-slide')];
-  const nav = document.querySelector('.domain-nav');
-  const buttons = [...nav.querySelectorAll('button')];
+  const dots = document.querySelector('.domain-dots');
+  const live = document.querySelector('#domain-now');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let selected = 0;
-  let intended = null;
-  let interacted = false;
-  let timer;
+  const count = slides.length;
   const videoAt = i => slides[i].querySelector('video');
-  function showIndex(i) {
-    selected = i;
-    slides.forEach((slide, n) => {
-      slide.inert = i !== n;
-      if (i !== n) videoAt(n).pause();
+  let selected = 0;
+  let visited = false;
+  let touch = null;
+  let lastSwipe = -Infinity;
+
+  function select(index, play = false) {
+    selected = (index + count) % count;
+    slides.forEach((slide, i) => {
+      let distance = (i - selected + count) % count;
+      if (distance > count / 2) distance -= count;
+      const front = distance === 0;
+      const side = Math.abs(distance) === 1;
+      slide.dataset.seat = front ? 'front' : side ? (distance < 0 ? 'left' : 'right') : (distance < 0 ? 'far-left' : 'far-right');
+      slide.inert = !front && !side;
+      slide.querySelector('.domain-stage').inert = !front;
+      const pick = slide.querySelector('.domain-pick');
+      pick.disabled = !side;
+      dots.children[i].setAttribute('aria-pressed', String(front));
+      if (!front) videoAt(i).pause();
     });
-    buttons[0].disabled = i === 0;
-    buttons[1].disabled = i === slides.length - 1;
-    nav.querySelector('span').textContent = (i + 1) + ' / ' + slides.length;
+    const active = videoAt(selected);
+    live.textContent = slides[selected].getAttribute('aria-label') + ', ' + (selected + 1) + ' of ' + count;
+    if (play && !document.hidden) {
+      if (active.ended) active.currentTime = 0;
+      active.play().catch(() => {});
+    }
   }
-  function start(i) {
-    const video = videoAt(i);
-    if (video.ended) video.currentTime = 0;
-    video.play().catch(() => {});
+  function choose(i) {
+    visited = true;
+    select(i, !reduced.matches || !videoAt(selected).paused);
   }
-  function go(i, play) {
-    if (i < 0 || i >= slides.length || i === selected) return;
-    intended = {i, play};
-    videoAt(selected).pause();
-    rail.scrollTo({left: slides[i].offsetLeft, behavior: reduced.matches ? 'instant' : 'smooth'});
-  }
-  function settle() {
-    const i = slides.reduce((best, item, n) =>
-      Math.abs(item.offsetLeft - rail.scrollLeft) < Math.abs(slides[best].offsetLeft - rail.scrollLeft) ? n : best, 0);
-    const changed = selected !== i;
-    const play = intended?.i === i ? intended.play : changed && !reduced.matches;
-    intended = null;
-    showIndex(i);
-    if (play && !document.hidden && rail.getBoundingClientRect().bottom > 0 && rail.getBoundingClientRect().top < innerHeight) start(i);
-  }
-  rail.addEventListener('scroll', () => {
-    clearTimeout(timer);
-    timer = setTimeout(settle, 120);
-  }, {passive: true});
-  buttons.forEach(button => button.addEventListener('click', () => {
-    interacted = true;
-    go(selected + Number(button.dataset.shift), !reduced.matches || !videoAt(selected).paused);
-  }));
-  rail.addEventListener('keydown', event => {
-    if (event.target !== rail || !['ArrowLeft','ArrowRight'].includes(event.key)) return;
-    event.preventDefault();
-    interacted = true;
-    go(selected + (event.key === 'ArrowLeft' ? -1 : 1), !reduced.matches || !videoAt(selected).paused);
+  slides.forEach((slide, i) => {
+    const dot = document.createElement('button');
+    dot.type = 'button';
+    dot.setAttribute('aria-label', 'Show ' + slide.getAttribute('aria-label'));
+    dot.addEventListener('click', () => choose(i));
+    dots.append(dot);
+    slide.querySelector('.domain-pick').addEventListener('click', () => {
+      if (performance.now() - lastSwipe > 350) choose(i);
+    });
+    videoAt(i).addEventListener('ended', () => {
+      if (i === selected && i < count - 1 && !reduced.matches) select(i + 1, true);
+    });
   });
-  rail.addEventListener('pointerdown', () => { interacted = true; }, {passive: true});
-  slides.forEach((_, i) => videoAt(i).addEventListener('ended', () => {
-    if (selected === i && !reduced.matches) go(i + 1, true);
-  }));
+  rail.parentElement.addEventListener('keydown', event => {
+    if (!['ArrowLeft','ArrowRight'].includes(event.key) || event.target.closest('video')) return;
+    event.preventDefault();
+    choose(selected + (event.key === 'ArrowLeft' ? -1 : 1));
+    if (dots.contains(event.target)) dots.children[selected].focus({preventScroll:true});
+  });
+  rail.addEventListener('touchstart', event => {
+    visited = true;
+    touch = null;
+    if (event.touches.length !== 1) return;
+    const point = event.touches[0];
+    const video = event.target.closest('video');
+    if (video && point.clientY > video.getBoundingClientRect().bottom - 45) return;
+    touch = [point.clientX, point.clientY];
+  }, {passive:true});
+  rail.addEventListener('touchcancel', () => { touch = null; });
+  rail.addEventListener('touchend', event => {
+    if (!touch) return;
+    const point = event.changedTouches[0];
+    const dx = point.clientX - touch[0], dy = point.clientY - touch[1];
+    touch = null;
+    if (Math.abs(dx) < 36 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
+    lastSwipe = performance.now();
+    choose(selected + (dx < 0 ? 1 : -1));
+  }, {passive:true});
+
+  select(0);
+  rail.classList.add('ready');
   if ('IntersectionObserver' in window) {
-    new IntersectionObserver(entries => {
-      const entry = entries[0];
+    new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) videoAt(selected).pause();
-      if (entry.intersectionRatio >= .55 && !interacted && !document.hidden && !reduced.matches) {
-        interacted = true;
-        start(selected);
+      if (entry.intersectionRatio >= .5 && !visited && !document.hidden && !reduced.matches) {
+        visited = true;
+        select(selected, true);
       }
-    }, {threshold: [0,.55]}).observe(rail);
+    }, {threshold:[0,.5]}).observe(rail);
   }
-  showIndex(0);
-  nav.hidden = false;
-  fetch('assets/domain/matches.json').then(response => {
+  fetch('assets/domain/matches.json?v=six').then(response => {
     if (!response.ok) throw Error('Match data unavailable');
     return response.json();
   }).then(data => slides.forEach(slide => connectDomainScore(slide, data[slide.dataset.domain].samples)))
