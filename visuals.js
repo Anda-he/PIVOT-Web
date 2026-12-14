@@ -23,178 +23,12 @@ function sprite(el,meta,index){
   el.style.backgroundSize=(meta.cols*100)+'% '+(meta.rows*100)+'%';
   el.style.backgroundPosition=(meta.cols>1?100*col/(meta.cols-1):0)+'% '+(meta.rows>1?100*row/(meta.rows-1):0)+'%';
 }
-let teaserControls=[50,65,70],teaserIndex=2,teaserTimer=null,teaserPlaying=false;
-function drawTeaser(){
-  if(!traceData)return;
-  const el=$('#teaser-chart'),w=svgWidth(el),compact=w<500,h=compact?183:215,m={l:35,r:17,t:30,b:36};
-  const pw=w-m.l-m.r,ph=h-m.t-m.b,x=t=>m.l+(t-50)/40*pw,y=v=>m.t+(1-v/.4)*ph;
-  const d=traceData.cases.failure,control=teaserControls[teaserIndex];
-  let s='';
-  s+=rect(x(67),m.t,x(90)-x(67),ph,'#f2e8e5');
-  [0,.2,.4].forEach(v=>{s+=line(m.l,y(v),w-m.r,y(v),'#cbd9da');s+=txt(m.l-6,y(v)+4,v.toFixed(1),'text-anchor="end" class="axis-label"')});
-  [50,60,70,80,90].forEach(v=>s+=txt(x(v),h-19,v,'text-anchor="middle" class="axis-label"'));
-  s+=txt(m.l,12,'Display score','class="axis-label"');s+=txt(w-m.r,h-1,'Control step','text-anchor="end" class="axis-label" font-size="9"');
-  s+=line(x(67),m.t-5,x(67),h-m.b,C.red,'stroke-width="1.4" stroke-dasharray="4 4"');
-  s+=txt(x(67),m.t-10,'Grasp lost · 67','text-anchor="middle" font-weight="700" font-size="'+(compact?10:12)+'" fill="'+C.red+'"');
-  for(const [key,color] of [['topreward',C.gray],['pivot',C.red]]){
-    const points=d.scores[key].filter(p=>p[0]>=50&&p[0]<=90);
-    s+='<polyline points="'+points.map(p=>x(p[0]).toFixed(2)+','+y(p[1]).toFixed(2)).join(' ')+'" fill="none" stroke="'+color+'" stroke-width="'+(key==='pivot'?3:2.2)+'" stroke-linecap="round" stroke-linejoin="round"/>';
-    points.forEach(p=>s+=circle(x(p[0]),y(p[1]),2.5,color));
-    const point=points.find(p=>p[0]===control);
-    if(point)s+=circle(x(control),y(point[1]),5.8,color,'stroke="white" stroke-width="2"');
-  }
-  s+=line(x(control),m.t,x(control),h-m.b,C.ink,'opacity=".5" stroke-width="1.2"');
-  draw(el,w,h,s,'Measured PIVOT and TOPReward scores around contact loss at control 67 (shaded period follows loss); separate fixed display scales.');
-  $$('.teaser-frame').forEach(frame=>frame.classList.toggle('selected',Number(frame.dataset.control)===control));
-}
-function pauseTeaser(){
-  clearTimeout(teaserTimer);teaserTimer=null;teaserPlaying=false;
-  const b=$('#teaser-play');b.setAttribute('aria-pressed','false');b.querySelector('.play-icon').textContent='▶';b.querySelector('.play-text').textContent='Replay sequence';
-}
-function playTeaser(){
-  if(!traceData)return;
-  pauseTeaser();pauseTrace();pauseMatch();teaserPlaying=true;teaserIndex=0;
-  const b=$('#teaser-play');b.setAttribute('aria-pressed','true');b.querySelector('.play-icon').textContent='Ⅱ';b.querySelector('.play-text').textContent='Pause';
-  drawTeaser();
-  function next(){
-    if(!teaserPlaying)return;
-    if(teaserIndex===teaserControls.length-1){pauseTeaser();return;}
-    teaserIndex++;drawTeaser();
-    teaserTimer=setTimeout(next,teaserIndex===1||teaserIndex===2?1250:650);
-  }
-  teaserTimer=setTimeout(next,650);
-}
-function initTeaser(){
-  drawTeaser();
-  const b=$('#teaser-play');b.disabled=false;b.addEventListener('click',()=>teaserPlaying?pauseTeaser():playTeaser());
-  if('IntersectionObserver' in window){
-    let hasPlayed=false;
-    const observer=new IntersectionObserver(entries=>entries.forEach(e=>{
-      if(!e.isIntersecting){if(teaserPlaying)pauseTeaser();return;}
-      if(!hasPlayed && !matchMedia('(prefers-reduced-motion: reduce)').matches){
-        hasPlayed=true;playTeaser();
-      }
-    }),{threshold:.58});
-    observer.observe($('#hero-teaser'));
-  }
-}
-let traceData, caseName='failure', camera='image', traceIndex=14;
-let traceTimer=null,tracePlaying=false,traceStopIndex=null,traceSpeed=1;
 function playbackState(id,playing){
   const b=$('#'+id);
   b.setAttribute('aria-pressed',String(playing));
   b.querySelector('.play-icon').textContent=playing?'Ⅱ':'▶';
   b.querySelector('.play-text').textContent=playing?'Pause':'Play';
 }
-function pauseTrace(){
-  clearTimeout(traceTimer);traceTimer=null;tracePlaying=false;playbackState('trace-play',false);
-  $('#overview .play-rate').textContent='1×';
-}
-function scheduleTrace(){
-  const controls=traceData.cases[caseName].imageControls;
-  const last=traceStopIndex===null?controls.length-1:traceStopIndex;
-  if(!tracePlaying || traceIndex>=last){pauseTrace();return;}
-  traceTimer=setTimeout(()=>{
-    if(!tracePlaying)return;
-    traceIndex++;updateTrace();scheduleTrace();
-  },(controls[traceIndex+1]-controls[traceIndex])/traceData.fps*1000/traceSpeed);
-}
-function playTrace(stopIndex=null,speed=1){
-  if(!traceData)return;
-  pauseTeaser();pauseMatch();pauseTrace();traceStopIndex=stopIndex;traceSpeed=speed;
-  const last=traceData.cases[caseName].imageControls.length-1;
-  if(traceIndex>=last)traceIndex=0;
-  tracePlaying=true;playbackState('trace-play',true);
-  $('#overview .play-rate').textContent=speed+'×';
-  updateTrace();scheduleTrace();
-}
-function replayLoss(){
-  if(!traceData)return;
-  pauseTrace();caseName='failure';camera='image';
-  active($('[data-rollout="failure"]'),'[data-rollout]');
-  active($('[data-camera="image"]'),'[data-camera]');
-  const controls=traceData.cases.failure.imageControls;
-  traceIndex=controls.findIndex(v=>v>=55);
-  buildEventButtons();updateTrace();
-  // Reveal the actual recorded loss window, not an interpolated animation.
-  playTrace(controls.findIndex(v=>v>=100),0.5);
-}
-function traceChart(){
-  if(!traceData)return;
-  const d=traceData.cases[caseName],control=d.imageControls[traceIndex],el=$('#trace-chart'),w=svgWidth(el),h=w<400?270:300,m={l:40,r:16,t:46,b:38},pw=w-m.l-m.r,ph=h-m.t-m.b;
-  const x=v=>m.l+v/d.terminal*pw,y=v=>m.t+(1-v)*ph;
-  let s='';
-  [0,.25,.5,.75,1].forEach(v=>{s+=line(m.l,y(v),w-m.r,y(v));s+=txt(m.l-6,y(v)+4,v.toFixed(v===0||v===1?0:2),'text-anchor="end" class="axis-label"');});
-  [0,.25,.5,.75,1].forEach(t=>{const v=Math.round(t*d.terminal);s+=txt(x(v),h-20,v,'text-anchor="middle" class="axis-label"');});
-  s+=txt((m.l+w-m.r)/2,h-4,'Control step','text-anchor="middle" class="axis-label"');
-  s+=txt(m.l,13,'Display score','class="axis-label"');
-  // A thin state ribbon is independent of the score curves.
-  d.changes.forEach((p,i)=>{const end=i+1<d.changes.length?d.changes[i+1][0]:d.terminal; if(p[1]) s+=rect(x(p[0]),m.t-12,x(end)-x(p[0]),6,'#9ccfba');else s+=rect(x(p[0]),m.t-12,x(end)-x(p[0]),6,'#dce5e6');});
-  d.keyEvents.filter(e=>e.control<d.terminal).forEach(e=>{s+=line(x(e.control),m.t,x(e.control),h-m.b,'#a7b6b8','stroke-dasharray="3 4"');s+='<path d="M'+(x(e.control)-4)+' '+(m.t-22)+' L'+(x(e.control)+4)+' '+(m.t-22)+' L'+x(e.control)+' '+(m.t-16)+'Z" fill="'+C.teal+'"/>';});
-  for (const [key,color] of [['topreward',C.gray],['pivot',C.red]]){
-    const points=d.scores[key];
-    s+='<polyline points="'+points.map(p=>x(p[0]).toFixed(2)+','+y(p[1]).toFixed(2)).join(' ')+'" fill="none" stroke="'+color+'" stroke-width="'+(key==='pivot'?2.8:2)+'" stroke-linecap="round" stroke-linejoin="round"/>';
-    // Dots are actual model evaluations, not synthetic samples.
-    points.forEach(p=>{s+=circle(x(p[0]),y(p[1]),key==='pivot'?1.45:1.2,color);});
-    const last=points.filter(p=>p[0]<=control).at(-1);
-    if(last)s+=circle(x(last[0]),y(last[1]),5,color,'stroke="white" stroke-width="1.6"');
-  }
-  s+=line(x(control),m.t-16,x(control),h-m.b,C.ink,'stroke-width="1.4" stroke-dasharray="4 3"');
-  draw(el,w,h,s,'The selected recorded trajectory: PIVOT and TOPReward display scores; cursor marks current observation and green state ribbon denotes recorded contact.');
-}
-function updateTrace(){
-  if(!traceData)return;
-  const d=traceData.cases[caseName];traceIndex=Math.min(traceIndex,d.imageControls.length-1);
-  const control=d.imageControls[traceIndex],state=d.changes.filter(p=>p[0]<=control).at(-1)[1];
-  sprite($('#scene-frame'),d.images[camera],traceIndex);
-  $('#scene-frame').setAttribute('aria-label',(camera==='image'?'Front':'Wrist')+' camera, control '+control+', mug '+(state?'held':'not held'));
-  $('#state-badge').className='state-label '+(state?'held':'lost');
-  $('#state-badge').innerHTML='<i class="mini-dot '+(state?'green':'teal')+'"></i> '+(state?'Mug held':'Mug not held');
-  $('#control-label').textContent='Control '+control+' / '+d.terminal;
-  $('#time-label').textContent=(control/traceData.fps).toFixed(2)+' s';
-  const event=d.keyEvents.find(e=>e.control<d.terminal);const next=d.imageControls.find(v=>v>=event.control);
-  $('#trace-event').textContent=event.label+' at '+event.control+' · next stored frame '+next;
-  $('#timeline-count').textContent=traceIndex+1+' / '+d.imageControls.length;
-  const slider=$('#timeline-slider');slider.max=d.imageControls.length-1;slider.value=traceIndex;slider.setAttribute('aria-valuetext','Control '+control);
-  for(const [method,id] of [['pivot','pivot'],['topreward','top']]){
-    const last=d.scores[method].filter(v=>v[0]<=control).at(-1);
-    $('#'+id+'-value').textContent=last?f3(last[1]):'—';
-    $('#'+id+'-sample').textContent=last?'Measured at control '+last[0]:'Not yet scored';
-  }
-  traceChart();
-}
-function buildEventButtons(){
-  const d=traceData.cases[caseName];$('#event-jumps').replaceChildren();
-  const events=[{label:'Start',control:0},...d.keyEvents];
-  for(const e of events){
-    const b=document.createElement('button');b.className='event-chip';b.textContent=e.label+' · '+e.control;
-    b.addEventListener('click',()=>{pauseTrace();traceIndex=d.imageControls.findIndex(v=>v>=e.control);if(traceIndex<0)traceIndex=d.imageControls.length-1;updateTrace()});
-    $('#event-jumps').append(b);
-  }
-}
-fetch('assets/timeline.json').then(r=>{if(!r.ok)throw Error('Trace unavailable');return r.json()}).then(d=>{
-  traceData=d;
-  initTeaser();
-  $$('[data-rollout]').forEach(b=>b.addEventListener('click',()=>{pauseTrace();caseName=b.dataset.rollout;active(b,'[data-rollout]');const d=traceData.cases[caseName];traceIndex=d.imageControls.findIndex(v=>v>=d.keyEvents[0].control);buildEventButtons();updateTrace()}));
-  $$('[data-camera]').forEach(b=>b.addEventListener('click',()=>{camera=b.dataset.camera;active(b,'[data-camera]');updateTrace()}));
-  $('#timeline-slider').addEventListener('input',e=>{pauseTrace();traceIndex=Number(e.target.value);updateTrace()});
-  $('#trace-play').disabled=false;
-  $('#trace-play').addEventListener('click',()=>tracePlaying?pauseTrace():playTrace());
-  $('#replay-moment').addEventListener('click',()=>{
-    // Scroll first, then play when the viewer can actually see the frames.
-    pauseTrace();caseName='failure';camera='image';
-    const panel=$('.explorer-panel');
-    let attempts=0;
-    function startWhenVisible(){
-      const box=panel.getBoundingClientRect();
-      if(box.top<innerHeight*.72 && box.top>-box.height*.7){replayLoss();return;}
-      if(++attempts<30)setTimeout(startWhenVisible,100);
-    }
-    setTimeout(startWhenVisible,100);
-  });
-  buildEventButtons();updateTrace();
-}).catch(()=>{$('#trace-chart').textContent='The interactive trace could not be loaded. The full videos remain available below.'});
-
 const defaultMatchIndex=14;
 let matchData,matchIndex=defaultMatchIndex,matchProfile='weights';
 const matchVideo=$('#match-preview');
@@ -260,7 +94,7 @@ let matchTimer=null,matchPlaying=false;
 function pauseMatch(){endMatchPreview(true);clearTimeout(matchTimer);matchTimer=null;matchPlaying=false;playbackState('match-play',false)}
 function playMatch(){
   if(!matchData)return;
-  pauseTeaser();pauseTrace();pauseMatch();
+  pauseMatch();
   if(matchIndex>=matchData.queryFrames.length-1)matchIndex=0;
   matchPlaying=true;playbackState('match-play',true);updateMatch();
   function next(){
@@ -440,20 +274,17 @@ function bcTasks(){
   });
   draw(el,w,bottom+26,chart,'Policy success for six tasks, grouped by Uniform BC, TOPReward and PIVOT.');
 }
-function renderCharts(){drawDepth();globalChart('#global-chart','voc');globalChart('#kendall-chart','kendall');dotPlot('#action-pro',actionData.pro);bcSeeds();bcTasks();traceChart();matchingChart()}
+function renderCharts(){drawDepth();globalChart('#global-chart','voc');globalChart('#kendall-chart','kendall');dotPlot('#action-pro',actionData.pro);bcSeeds();bcTasks();matchingChart()}
 renderCharts();
 let resizeTimer;
 window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(renderCharts,100)});
 
-document.addEventListener('visibilitychange',()=>{if(document.hidden){pauseTeaser();pauseTrace();pauseMatch()}});
-$$('video:not(#match-preview)').forEach(v=>v.addEventListener('play',()=>{pauseTeaser();pauseTrace();pauseMatch()}));
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pauseMatch()}});
+$$('video:not(#match-preview)').forEach(v=>v.addEventListener('play',()=>{pauseMatch()}));
 if('IntersectionObserver' in window){
   const playbackObserver=new IntersectionObserver(entries=>entries.forEach(e=>{
     if(e.isIntersecting)return;
-    if(e.target.id==='overview' && tracePlaying)pauseTrace();
     if(e.target.id==='method' && matchPlaying)pauseMatch();
   }),{threshold:0});
-  playbackObserver.observe($('#overview'));playbackObserver.observe($('#method'));
+  playbackObserver.observe($('#method'));
 }
-
-let teaserResize;addEventListener('resize',()=>{clearTimeout(teaserResize);teaserResize=setTimeout(drawTeaser,100)});

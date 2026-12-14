@@ -14,11 +14,11 @@
   <link rel="stylesheet" href="hero-presentation.css?v=byline">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <script src="script.js?v=direct" defer></script>
-  <script src="visuals.js?v=red-reveal" defer></script>
+  <script src="visuals.js?v=grasp-pair" defer></script>
   <script src="motion.js?v=pro" defer></script>
   <link rel="stylesheet" href="evidence-presentation.css?v=red-reveal">
-  <link rel="stylesheet" href="screening.css?v=direct">
-  <script defer src="screening.js?v=direct"></script>
+  <link rel="stylesheet" href="screening.css?v=grasp-pair">
+  <script defer src="screening.js?v=grasp-pair"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -62,7 +62,7 @@
             </button>
           </div>
         </div>
-        <figcaption><span><strong>Project film.</strong> Recorded robot trajectories and their PIVOT progress estimates.</span><a href="#overview" class="text-link">Explore the recorded traces <span aria-hidden="true">↓</span></a></figcaption>
+        <figcaption><span><strong>Project film.</strong> Recorded robot trajectories and their PIVOT progress estimates.</span><a href="#overview" class="text-link">See the grasp slip <span aria-hidden="true">↓</span></a></figcaption>
       </figure>
       <div class="paper-credits">
         <div class="hero-links">
@@ -84,58 +84,53 @@
         <h2>What happens when the grasp slips?</h2>
 
       </div>
-      <div class="hero-teaser" id="hero-teaser">
-        <div class="teaser-heading">
-          <div><strong>Five control steps after grasping the mug</strong></div>
-          <span class="teaser-recording"><i class="mini-dot red"></i> Recorded LIBERO execution</span>
+      <div class="slip-example">
+        <div class="slip-frames">
+          <figure><img src="assets/teaser-65.webp" width="224" height="224" alt="The gripper holds the mug above the table."><figcaption><strong>Mug held</strong><span>Step 65</span></figcaption></figure>
+          <figure><img src="assets/teaser-70.webp" width="224" height="224" alt="The mug has slipped below the open gripper."><figcaption><strong>Mug slips</strong><span>Step 70</span></figcaption></figure>
         </div>
-        <div class="teaser-evidence"><div class="teaser-observations"><div class="teaser-panel-title">Recorded observations <span>Control step</span></div><div class="teaser-filmstrip" aria-label="Three recorded observations in chronological order">
-          <figure class="teaser-frame" data-control="50"><img src="assets/teaser-50.webp" width="224" height="224" alt="Recorded front-camera observation at control 50, mug not held"><figcaption><span class="state-label lost"><i class="mini-dot teal"></i>Not held</span><span>50</span></figcaption></figure>
-          <figure class="teaser-frame" data-control="65"><img src="assets/teaser-65.webp" width="224" height="224" alt="Recorded front-camera observation at control 65, mug held"><figcaption><span class="state-label held"><i class="mini-dot green"></i>Held</span><span>65</span></figcaption></figure>
-          <figure class="teaser-frame" data-control="70"><img src="assets/teaser-70.webp" width="224" height="224" alt="Recorded front-camera observation at control 70, mug lost"><figcaption><span class="state-label lost"><i class="mini-dot teal"></i>Lost</span><span>70</span></figcaption></figure>
-        </div></div>
-        <div class="teaser-scores"><div class="teaser-plot-head">
-          <div class="teaser-legend"><span><i class="legend-line red"></i> PIVOT</span><span><i class="legend-line muted"></i> TOPReward</span></div>
-          <button class="teaser-play" id="teaser-play" type="button" aria-pressed="false" disabled><span aria-hidden="true" class="play-icon">▶</span><span class="play-text">Replay sequence</span></button>
-        </div>
-        <div class="chart-canvas teaser-chart" id="teaser-chart" role="img" aria-label="Measured progress scores around a grasp loss at control 67"></div></div></div>
-        <div class="teaser-bottom">
-          <p>Grasp lost: <strong>PIVOT 0.331 → 0.185</strong> · TOPReward 0.271 → 0.302. Separate fixed display scales.</p>
-          <a href="#trace-explorer" id="replay-moment" class="text-link replay-link">Explore the full trajectory <span aria-hidden="true">↓</span></a>
+        <div class="slip-reading">
+          <h3>As the mug slips, PIVOT’s progress estimate falls.</h3>
+          <table><caption class="sr-only">Progress scores before and after grasp loss</caption>
+            <thead><tr><td></td><th scope="col">Held</th><th scope="col">Slipped</th></tr></thead>
+            <tbody><tr><th scope="row">PIVOT</th><td>0.331</td><td>0.185 ↓</td></tr><tr><th scope="row">TOPReward</th><td>0.271</td><td>0.302 ↑</td></tr></tbody>
+          </table>
+          <p>Each row uses its own scale across the two frames.</p>
         </div>
       </div>
-      <section class="trace-sequence"><h3>Progress through the rollout</h3>
-      <div class="explorer-panel" id="trace-explorer" aria-label="Interactive progress trace">
-        <div class="explorer-top"><div class="explorer-tabs" role="group" aria-label="Select rollout"><button data-rollout="failure" class="seg active" aria-pressed="true">Loss without recovery</button><button data-rollout="success" class="seg" aria-pressed="false">Recovery and success</button></div><span class="micro">Recorded in LIBERO simulation</span></div>
-        <div class="explorer-body">
-          <div class="explorer-observation">
-            <div class="scene-toolbar"><span id="state-badge" class="state-label lost"><i class="mini-dot teal"></i> Not held</span><div class="view-toggle" role="group" aria-label="Camera view"><button class="seg active" data-camera="image" aria-pressed="true">Front</button><button class="seg" data-camera="wrist_image" aria-pressed="false">Wrist</button></div></div>
-            <div id="scene-frame" class="sprite-frame" role="img" aria-label="Recorded robot camera observation"></div>
-            <div class="observation-info"><span id="control-label">Control 70</span><span id="time-label">3.50 s</span></div>
-          </div>
-          <div class="explorer-chart">
-            <div class="chart-title"><h3>Progress scores over execution</h3><span class="chart-legend"><i class="legend-line red"></i>PIVOT <i class="legend-line muted"></i>TOPReward</span></div>
-            <div class="state-ribbon-key"><span><i></i> Grasp contact</span><span><i></i> No contact</span><span id="trace-event">Loss at 67 · shown frame 70</span></div>
-            <div id="trace-chart" class="chart-canvas" role="img" aria-label="Measured progress scores through the selected rollout"></div>
-            <div class="live-values"><div><span class="legend-line red"></span><span>PIVOT</span><strong id="pivot-value">—</strong><small id="pivot-sample"></small></div><div><span class="legend-line muted"></span><span>TOPReward</span><strong id="top-value">—</strong><small id="top-sample"></small></div></div>
-          </div>
-        </div>
-        <div class="timeline-control"><label for="timeline-slider">Scrub recorded observations <span id="timeline-count"></span></label><div class="playback-row"><button class="playback-button" id="trace-play" type="button" aria-pressed="false" disabled><span class="play-icon" aria-hidden="true">▶</span><span class="play-text">Play</span></button><input id="timeline-slider" type="range" min="0" max="104" value="14" step="1"><span class="play-rate">1×</span></div><div class="event-jumps" id="event-jumps"></div></div>
-        <div class="chart-note">Fixed per-method display scales across both rollouts. Dots: measured scores. Contact labels: simulator predicate.</div>
-      </div>
-      </section>
-
     </section>
 
-<section class="screening" id="demos"><div class="shell"><div class="screening-heading"><h2>Watch PIVOT in action</h2></div><div class="screening-panel" id="screening-0" aria-label="Grasp loss and recovery"><h3>Grasp loss and recovery</h3><div class="paired-controls"><button type="button" class="playback-button pair-play" data-pair="grasp-pair" aria-pressed="false"><span class="play-icon" aria-hidden="true">▶</span><span class="play-text">Play both</span></button><span>Independent rollouts · synchronized playback</span></div><div class="video-grid" id="grasp-pair">
-          <article class="video-card"><div class="video-label"><span class="mini-dot red"></span> Recovery and success</div><video controls muted playsinline preload="none" poster="assets/grasp-held-cameras.jpg" src="assets/grasp-held-cameras.mp4" aria-label="Recovery and successful rollout"></video><div class="clip-score" data-clip="success"><span>PIVOT progress</span><svg viewBox="0 0 400 60" preserveAspectRatio="none" role="img" aria-label="Measured PIVOT progress through this rollout"></svg></div></article>
-          <article class="video-card"><div class="video-label"><span class="mini-dot teal"></span> Loss without recovery</div><video controls muted playsinline preload="none" poster="assets/grasp-lost-cameras.jpg" src="assets/grasp-lost-cameras.mp4" aria-label="Rollout with grasp loss without recovery"></video><div class="clip-score" data-clip="failure"><span>PIVOT progress</span><svg viewBox="0 0 400 60" preserveAspectRatio="none" role="img" aria-label="Measured PIVOT progress through this rollout"></svg></div></article>
+    <section class="screening" id="demos"><div class="shell">
+      <div class="screening-heading"><h2>Watch PIVOT in action</h2></div>
+      <div class="screening-panel" id="screening-0" aria-label="Grasp loss and recovery">
+        <h3>Grasp loss and recovery</h3>
+        <div class="paired-controls"><button type="button" class="playback-button pair-play" data-pair="grasp-pair" aria-pressed="false"><span class="play-icon" aria-hidden="true">▶</span><span class="play-text">Play both</span></button><span>Two rollouts, shown on the same time and progress scales.</span></div>
+        <div class="video-grid" id="grasp-pair">
+          <article class="video-card grasp-case">
+            <div class="grasp-camera"><h4>Recovery and success</h4><video controls muted playsinline preload="none" poster="assets/grasp-held-cameras.jpg" src="assets/grasp-held-cameras.mp4" aria-label="Recovery and success"></video></div>
+            <div class="clip-score" data-clip="success"><svg viewBox="0 0 300 284" role="img" aria-label="PIVOT progress over time for this rollout"></svg></div>
+          </article>
+          <article class="video-card grasp-case">
+            <div class="grasp-camera"><h4>Loss without recovery</h4><video controls muted playsinline preload="none" poster="assets/grasp-lost-cameras.jpg" src="assets/grasp-lost-cameras.mp4" aria-label="Loss without recovery"></video></div>
+            <div class="clip-score" data-clip="failure"><svg viewBox="0 0 300 284" role="img" aria-label="PIVOT progress over time for this rollout"></svg></div>
+          </article>
         </div>
-</div><div class="screening-panel" id="screening-1" aria-label="Cross-domain reference"><h3>Following a reference across robot platforms</h3><div class="paired-controls"><button type="button" class="playback-button pair-play" data-pair="domain-pair" aria-pressed="false"><span class="play-icon" aria-hidden="true">▶</span><span class="play-text">Play both</span></button><span>Independent recordings · start together</span></div><div class="video-grid" id="domain-pair">
-          <article class="video-card"><div class="video-label">Hydra <span class="arrow">→</span> VIOLA</div><video controls muted playsinline preload="none" poster="assets/cross-coffee.jpg" src="assets/cross-coffee.mp4" aria-label="Cross-domain coffee task"></video><p>Insert a coffee pod and close the lid.</p></article>
-          <article class="video-card"><div class="video-label">Jaco <span class="arrow">→</span> Berkeley</div><video controls muted playsinline preload="none" poster="assets/cross-cup.jpg" src="assets/cross-cup.mp4" aria-label="Cross-domain cup-placement task"></video><p>Move a held cup into a receptacle.</p></article>
+      </div>
+      <div class="screening-panel" id="screening-1" aria-label="Cross-platform reference">
+        <h3>Following a reference across robot platforms</h3>
+        <p class="domain-intro">As the robot acts on the right, PIVOT finds the closest frame in the demonstration on the left.</p>
+        <div class="video-grid" id="domain-pair">
+          <article class="video-card"><h4>Insert a coffee pod</h4>
+            <div class="domain-labels"><span>Reference · Hydra</span><span>Execution · VIOLA</span></div>
+            <video controls muted playsinline preload="none" poster="assets/cross-coffee-pair.jpg" src="assets/cross-coffee-pair.mp4" aria-label="Insert a coffee pod, Hydra reference match on the left and VIOLA execution on the right"></video>
+          </article>
+          <article class="video-card"><h4>Place a cup</h4>
+            <div class="domain-labels"><span>Reference · Jaco</span><span>Execution · Berkeley</span></div>
+            <video controls muted playsinline preload="none" poster="assets/cross-cup-pair.jpg" src="assets/cross-cup-pair.mp4" aria-label="Place a cup, Jaco reference match on the left and Berkeley execution on the right"></video>
+          </article>
         </div>
-</div></div></section>
+      </div>
+    </div></section>
     <section class="section tinted" id="method">
       <div class="shell">
         <div class="section-heading">
