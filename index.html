@@ -17,8 +17,8 @@
   <script src="visuals.js?v=grasp-pair" defer></script>
   <script src="motion.js?v=pro" defer></script>
   <link rel="stylesheet" href="evidence-presentation.css?v=red-reveal">
-  <link rel="stylesheet" href="screening.css?v=grasp-pair">
-  <script defer src="screening.js?v=grasp-pair"></script>
+  <link rel="stylesheet" href="screening.css?v=domain-stage">
+  <script defer src="screening.js?v=domain-stage"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -104,6 +104,7 @@
       <div class="screening-heading"><h2>Watch PIVOT in action</h2></div>
       <div class="screening-panel" id="screening-0" aria-label="Grasp loss and recovery">
         <h3>Grasp loss and recovery</h3>
+        <p class="screening-caption">PIVOT tracks local progress when the grasp slips and when the robot regains it.</p>
         <div class="paired-controls"><button type="button" class="playback-button pair-play" data-pair="grasp-pair" aria-pressed="false"><span class="play-icon" aria-hidden="true">▶</span><span class="play-text">Play both</span></button><span>Two rollouts, shown on the same time and progress scales.</span></div>
         <div class="video-grid" id="grasp-pair">
           <article class="video-card grasp-case">
@@ -116,20 +117,55 @@
           </article>
         </div>
       </div>
-      <div class="screening-panel" id="screening-1" aria-label="Cross-platform reference">
-        <h3>Following a reference across robot platforms</h3>
-        <p class="domain-intro">As the robot acts on the right, PIVOT finds the closest frame in the demonstration on the left.</p>
-        <div class="video-grid" id="domain-pair">
-          <article class="video-card"><h4>Insert a coffee pod</h4>
-            <div class="domain-labels"><span>Reference · Hydra</span><span>Execution · VIOLA</span></div>
-            <video controls muted playsinline preload="none" poster="assets/cross-coffee-pair.jpg" src="assets/cross-coffee-pair.mp4" aria-label="Insert a coffee pod, Hydra reference match on the left and VIOLA execution on the right"></video>
+      <section class="screening-panel domain-gallery" id="screening-1" aria-labelledby="domain-heading">
+        <h3 id="domain-heading">Tracking progress across robot platforms</h3>
+        <p class="screening-caption">One robot provides the demonstration. PIVOT tracks another robot’s progress as it performs the task in a different setting.</p>
+        <div class="domain-carousel">
+        <div class="domain-viewport" id="domain-pair" tabindex="0" role="region" aria-label="Cross-platform examples">
+          <article class="domain-slide" data-domain="coffee" aria-label="Insert a coffee pod">
+            <h4>Insert a coffee pod</h4>
+            <div class="domain-stage">
+              <div class="domain-camera">
+                <div class="domain-camera-label">Test rollout <b>VIOLA</b></div>
+                <video controls muted playsinline preload="none" poster="assets/domain/coffee.jpg" src="assets/domain/coffee.mp4" aria-label="VIOLA test rollout, Insert a coffee pod"></video>
+              </div>
+              <div class="domain-side">
+                <figure class="domain-reference"><figcaption>Reference match <b>Hydra</b></figcaption>
+                  <div class="domain-anchor" style="--atlas:url('assets/domain/coffee-ref.webp');--ratio:4/3" role="img" aria-label="Matched Hydra reference frame"></div>
+                </figure>
+                <figure class="domain-score"><figcaption>PIVOT progress <output aria-live="off">—</output></figcaption>
+                  <div class="domain-meter" aria-hidden="true"><i></i></div>
+                  <svg viewBox="0 0 250 145" role="img" aria-label="Measured PIVOT score over time for the VIOLA rollout"></svg>
+                </figure>
+              </div>
+            </div>
           </article>
-          <article class="video-card"><h4>Place a cup</h4>
-            <div class="domain-labels"><span>Reference · Jaco</span><span>Execution · Berkeley</span></div>
-            <video controls muted playsinline preload="none" poster="assets/cross-cup-pair.jpg" src="assets/cross-cup-pair.mp4" aria-label="Place a cup, Jaco reference match on the left and Berkeley execution on the right"></video>
+          <article class="domain-slide" data-domain="cup" aria-label="Place a cup">
+            <h4>Place a cup</h4>
+            <div class="domain-stage">
+              <div class="domain-camera">
+                <div class="domain-camera-label">Test rollout <b>Berkeley</b></div>
+                <video controls muted playsinline preload="none" poster="assets/domain/cup.jpg" src="assets/domain/cup.mp4" aria-label="Berkeley test rollout, Place a cup"></video>
+              </div>
+              <div class="domain-side">
+                <figure class="domain-reference"><figcaption>Reference match <b>Jaco</b></figcaption>
+                  <div class="domain-anchor" style="--atlas:url('assets/domain/cup-ref.webp');--ratio:1" role="img" aria-label="Matched Jaco reference frame"></div>
+                </figure>
+                <figure class="domain-score"><figcaption>PIVOT progress <output aria-live="off">—</output></figcaption>
+                  <div class="domain-meter" aria-hidden="true"><i></i></div>
+                  <svg viewBox="0 0 250 145" role="img" aria-label="Measured PIVOT score over time for the Berkeley rollout"></svg>
+                </figure>
+              </div>
+            </div>
           </article>
         </div>
-      </div>
+        <div class="domain-nav" hidden>
+          <button type="button" data-shift="-1" aria-label="Previous example" aria-controls="domain-pair">←</button>
+          <span aria-live="polite" aria-atomic="true">1 / 2</span>
+          <button type="button" data-shift="1" aria-label="Next example" aria-controls="domain-pair">→</button>
+        </div>
+        </div>
+      </section>
     </div></section>
     <section class="section tinted" id="method">
       <div class="shell">
