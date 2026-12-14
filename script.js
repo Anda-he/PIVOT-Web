@@ -115,7 +115,7 @@ if('IntersectionObserver' in window){
   film.addEventListener('ended', () => {
     showCover();
     play.querySelector('strong').textContent = 'Replay film';
-    play.setAttribute('aria-label','Replay the PIVOT project film, 23 seconds');
+    play.setAttribute('aria-label', 'Replay the PIVOT project film, ' + Math.round(film.duration) + ' seconds');
     if (document.activeElement === film) play.focus({preventScroll:true});
   });
   if ('IntersectionObserver' in window) {
